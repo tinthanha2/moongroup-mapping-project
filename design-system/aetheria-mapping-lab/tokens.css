@@ -1,0 +1,39 @@
+/* Design Tokens — Synchronized with MASTER.md (Aetheria Mapping Lab) */
+
+:root {
+  /* Semantic Surface & Canvas */
+  --color-background: #0d121d;
+  --color-surface: rgba(16, 22, 34, 0.92);
+  --color-surface-elevated: rgba(24, 32, 48, 0.94);
+
+  /* Semantic Text (WCAG AA/AAA verified) */
+  --color-foreground: #f8fafc;
+  --color-foreground-secondary: #cbd5e1;
+  --color-muted-foreground: #94a3b8;
+  --color-on-primary: #0b0f19;
+
+  /* Semantic Architectural Accents */
+  --color-primary: #e0be85;
+  --color-optical: #7dd3fc;
+  --color-sensor: #34d399;
+  --color-warning: #fbbf24;
+  --color-destructive: #fda4af;
+
+  /* Structural Hairlines */
+  --color-border: rgba(226, 232, 240, 0.14);
+  --color-border-strong: rgba(226, 232, 240, 0.28);
+  --color-ring: #e0be85;
+
+  /* Typography */
+  --font-heading: 'Space Grotesk', system-ui, sans-serif;
+  --font-body: 'Be Vietnam Pro', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+
+  /* 8px Spacing Scale */
+  --space-xs: 4px;
+  --space-sm: 8px;
+  --space-md: 16px;
+  --space-lg: 24px;
+  --space-xl: 32px;
+  --space-2xl: 48px;
+}
