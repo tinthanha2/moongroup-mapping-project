@@ -765,11 +765,10 @@ function ScrollDrivenCamera({
   const activeProjectorFocus = useExhibitionStore((s) => s.activeProjectorFocus)
   const guideOpen = useExhibitionStore((s) => s.guideOpen)
 
-  // Center-standing 360° panoramic mouse-drag look inside Room B (Immersive Room)!
-  const immDragLookEnabled =
-    !freeOrbit &&
-    activeScene === 5 &&
-    (immersiveSubView !== 'scroll' || (scrollProgress >= 0.825 && scrollProgress <= 0.915))
+  // 360° turntable orbit drag around the 3D physical maquette in Scene 03 (03 Sa bàn)!
+  const maqOrbitEnabled = !freeOrbit && activeScene === 2
+  // Universal 360° mouse-drag look at EVERY scroll position outside Scene 03 (which orbits the maquette) & Walk mode!
+  const immDragLookEnabled = !freeOrbit && !maqOrbitEnabled
   const immTargetYaw = useRef(0)
   const immTargetPitch = useRef(0)
   const immSmoothYaw = useRef(0)
@@ -778,9 +777,8 @@ function ScrollDrivenCamera({
   const immBasePitchSmooth = useRef<number | null>(null)
   const immDragging = useRef(false)
   const immLastPointer = useRef({ x: 0, y: 0 })
+  const lastDragScrollRef = useRef(0)
 
-  // 360° turntable orbit drag around the 3D physical maquette in Scene 03 (03 Sa bàn)!
-  const maqOrbitEnabled = !freeOrbit && activeScene === 2
   const maqOrbitActive = useRef(false)
   const maqDragging = useRef(false)
   const maqLastPointer = useRef({ x: 0, y: 0 })
@@ -1074,20 +1072,28 @@ function ScrollDrivenCamera({
     }
   }, [maqOrbitEnabled, immDragLookEnabled, freeOrbit, camera, gl])
 
-  // Reset 360° drag offset whenever leaving Room B or switching Room B sub-view preset (cube / rig / floor)
+  // Smoothly recenter 360° drag look when switching scenes, sub-views, or actively scrolling to a new spot
   useEffect(() => {
     immTargetYaw.current = 0
     immTargetPitch.current = 0
-  }, [activeScene, immersiveSubView])
+  }, [activeScene, immersiveSubView, workstationZoom, interactiveCamAngle, activeProjectorFocus])
 
-  // Natural 360° drag-to-look while standing inside Room B (no Pointer Lock required — click ripples still work!)
+  useEffect(() => {
+    if (!immDragging.current && Math.abs(scrollProgress - lastDragScrollRef.current) > 0.0025) {
+      immTargetYaw.current = 0
+      immTargetPitch.current = 0
+    }
+    lastDragScrollRef.current = scrollProgress
+  }, [scrollProgress])
+
+  // Universal 360° drag-to-look at ANY scroll position (no Pointer Lock required — clicks < 7px still work!)
   useEffect(() => {
     const dom = gl.domElement
     if (!immDragLookEnabled) {
       immDragging.current = false
       immBaseYawSmooth.current = null
       immBasePitchSmooth.current = null
-      if (!freeOrbit && (dom.style.cursor === 'grab' || dom.style.cursor === 'grabbing')) {
+      if (!freeOrbit && !maqOrbitEnabled && (dom.style.cursor === 'grab' || dom.style.cursor === 'grabbing')) {
         dom.style.cursor = ''
       }
       return
@@ -1106,7 +1112,7 @@ function ScrollDrivenCamera({
       const dx = ev.clientX - immLastPointer.current.x
       const dy = ev.clientY - immLastPointer.current.y
       immLastPointer.current = { x: ev.clientX, y: ev.clientY }
-      // Grab-and-pan 360° panorama feel: drag left -> look right, drag down -> tilt up
+      // Grab-and-pan 360° feel: drag left -> look right, drag down -> tilt up
       immTargetYaw.current += dx * 0.0056
       immTargetPitch.current = THREE.MathUtils.clamp(immTargetPitch.current + dy * 0.0044, -1.22, 1.22)
     }
@@ -1115,8 +1121,13 @@ function ScrollDrivenCamera({
       immDragging.current = false
       dom.style.cursor = 'grab'
     }
+    const onDblClick = () => {
+      immTargetYaw.current = 0
+      immTargetPitch.current = 0
+    }
 
     dom.addEventListener('pointerdown', onDown)
+    dom.addEventListener('dblclick', onDblClick)
     window.addEventListener('pointermove', onMove)
     window.addEventListener('pointerup', onUp)
     window.addEventListener('blur', onUp)
@@ -1124,14 +1135,15 @@ function ScrollDrivenCamera({
     return () => {
       immDragging.current = false
       dom.removeEventListener('pointerdown', onDown)
+      dom.removeEventListener('dblclick', onDblClick)
       window.removeEventListener('pointermove', onMove)
       window.removeEventListener('pointerup', onUp)
       window.removeEventListener('blur', onUp)
-      if (dom.style.cursor === 'grab' || dom.style.cursor === 'grabbing') {
+      if (!maqOrbitEnabled && (dom.style.cursor === 'grab' || dom.style.cursor === 'grabbing')) {
         dom.style.cursor = ''
       }
     }
-  }, [immDragLookEnabled, freeOrbit, gl])
+  }, [immDragLookEnabled, maqOrbitEnabled, freeOrbit, gl])
 
   useEffect(() => {
     return () => {
@@ -1311,8 +1323,16 @@ function ScrollDrivenCamera({
 
     camera.position.lerp(desiredPos.current, damp)
 
-    if (immDragLookEnabled) {
-      // Smooth 360° center-standing spherical orientation (zero gimbal cut-through on fast 180° spins!)
+    const hasDragLookOffset =
+      immDragLookEnabled &&
+      (immDragging.current ||
+        Math.abs(immTargetYaw.current) > 0.001 ||
+        Math.abs(immTargetPitch.current) > 0.001 ||
+        Math.abs(immSmoothYaw.current) > 0.001 ||
+        Math.abs(immSmoothPitch.current) > 0.001)
+
+    if (hasDragLookOffset) {
+      // Smooth 360° spherical look-around from ANY scroll position (zero gimbal cut-through on fast spins!)
       const dirX = desiredTgt.current.x - desiredPos.current.x
       const dirY = desiredTgt.current.y - desiredPos.current.y
       const dirZ = desiredTgt.current.z - desiredPos.current.z
@@ -1346,6 +1366,8 @@ function ScrollDrivenCamera({
       smoothTarget.current.set(lookX, lookY, lookZ)
       camera.lookAt(smoothTarget.current)
     } else {
+      immBaseYawSmooth.current = null
+      immBasePitchSmooth.current = null
       immSmoothYaw.current = THREE.MathUtils.lerp(immSmoothYaw.current, 0, damp)
       immSmoothPitch.current = THREE.MathUtils.lerp(immSmoothPitch.current, 0, damp)
       smoothTarget.current.lerp(desiredTgt.current, damp)
@@ -2864,37 +2886,27 @@ export function ExhibitionRoomScene() {
 
   const handlePointerDown = (e: ThreeEvent<PointerEvent>) => {
     roomAPointerDownRef.current = { x: e.clientX, y: e.clientY }
+    // When in universal drag-look or maquette orbit mode, defer interactive clicks to onClick (< 7px guard)
+    // so dragging anywhere to look around 360° never triggers unintended screen/kiosk/maquette clicks!
+    if (!useExhibitionStore.getState().freeOrbit) return
     const name = e.object?.name || ''
-    // In Scene 03 (Maquette 360° orbit), defer Maquette clicks to onClick so dragging 360° never triggers mode cycling!
-    if (
-      useExhibitionStore.getState().activeScene === 2 &&
-      !useExhibitionStore.getState().freeOrbit &&
-      (name.startsWith('Maquette_Tower_') || name === 'Maquette_UrbanContext')
-    ) {
-      return
-    }
     if (interactWithObject(name, e.uv)) {
       e.stopPropagation()
     }
   }
 
   const handleRoomAClick = (e: ThreeEvent<MouseEvent>) => {
+    if (useExhibitionStore.getState().freeOrbit) return
+    if (roomAPointerDownRef.current) {
+      const moved = Math.hypot(
+        e.clientX - roomAPointerDownRef.current.x,
+        e.clientY - roomAPointerDownRef.current.y,
+      )
+      if (moved >= 7) return
+    }
     const name = e.object?.name || ''
-    if (
-      useExhibitionStore.getState().activeScene === 2 &&
-      !useExhibitionStore.getState().freeOrbit &&
-      (name.startsWith('Maquette_Tower_') || name === 'Maquette_UrbanContext')
-    ) {
-      if (roomAPointerDownRef.current) {
-        const moved = Math.hypot(
-          e.clientX - roomAPointerDownRef.current.x,
-          e.clientY - roomAPointerDownRef.current.y,
-        )
-        if (moved >= 7) return
-      }
-      if (interactWithObject(name, e.uv)) {
-        e.stopPropagation()
-      }
+    if (interactWithObject(name, e.uv)) {
+      e.stopPropagation()
     }
   }
 
