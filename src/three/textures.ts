@@ -264,3 +264,128 @@ export function createEdgeBlendOverlayTexture(): THREE.CanvasTexture {
   tex.needsUpdate = true
   return tex
 }
+
+/**
+ * Generates large-format honed dark architectural basalt stone tile textures (albedo + roughness)
+ * so the MeshReflectorMaterial floor displays authentic stone tile seams and micro-sheen variation.
+ */
+export function createBasaltTileTextures(): {
+  map: THREE.CanvasTexture
+  roughnessMap: THREE.CanvasTexture
+} {
+  const S = 1024
+  const cMap = document.createElement('canvas')
+  cMap.width = S
+  cMap.height = S
+  const ctx = cMap.getContext('2d')!
+
+  const cRough = document.createElement('canvas')
+  cRough.width = S
+  cRough.height = S
+  const rctx = cRough.getContext('2d')!
+
+  // Base dark slate-basalt color & satin-honed roughness
+  ctx.fillStyle = '#252b37'
+  ctx.fillRect(0, 0, S, S)
+  rctx.fillStyle = '#626262'
+  rctx.fillRect(0, 0, S, S)
+
+  // Deterministic pseudo-random helper
+  let seed = 1337
+  const rand = () => {
+    seed = (seed * 16807) % 2147483647
+    return (seed - 1) / 2147483646
+  }
+
+  // 2x2 large architectural stone slabs per tile repeat (subtle tone & sheen variance per slab)
+  const cells = 2
+  const step = S / cells
+  for (let gx = 0; gx < cells; gx++) {
+    for (let gy = 0; gy < cells; gy++) {
+      const x0 = gx * step
+      const y0 = gy * step
+      const toneShift = Math.round((rand() - 0.5) * 10)
+      const r = 36 + toneShift
+      const g = 42 + toneShift
+      const b = 54 + toneShift
+      ctx.fillStyle = `rgb(${r}, ${g}, ${b})`
+      ctx.fillRect(x0 + 3, y0 + 3, step - 6, step - 6)
+
+      const roughVal = Math.round(82 + (rand() - 0.5) * 28)
+      rctx.fillStyle = `rgb(${roughVal}, ${roughVal}, ${roughVal})`
+      rctx.fillRect(x0 + 3, y0 + 3, step - 6, step - 6)
+
+      // Subtle mineral stone clouds & diagonal honed veining inside each slab
+      for (let k = 0; k < 24; k++) {
+        const cx = x0 + rand() * step
+        const cy = y0 + rand() * step
+        const rad = 28 + rand() * 88
+        const grd = ctx.createRadialGradient(cx, cy, 4, cx, cy, rad)
+        const lighter = rand() > 0.48
+        grd.addColorStop(0, lighter ? 'rgba(92,106,132,0.065)' : 'rgba(10,14,22,0.08)')
+        grd.addColorStop(1, 'rgba(0,0,0,0)')
+        ctx.fillStyle = grd
+        ctx.fillRect(x0 + 3, y0 + 3, step - 6, step - 6)
+
+        const rGrd = rctx.createRadialGradient(cx, cy, 4, cx, cy, rad)
+        rGrd.addColorStop(0, lighter ? 'rgba(145,145,145,0.12)' : 'rgba(42,42,42,0.12)')
+        rGrd.addColorStop(1, 'rgba(0,0,0,0)')
+        rctx.fillStyle = rGrd
+        rctx.fillRect(x0 + 3, y0 + 3, step - 6, step - 6)
+      }
+    }
+  }
+
+  // Fine recessed matte grout joints + crisp chamfer highlight
+  ctx.strokeStyle = '#11151d'
+  ctx.lineWidth = 5
+  rctx.strokeStyle = '#d4d4d4'
+  rctx.lineWidth = 6
+  for (let i = 0; i <= cells; i++) {
+    const p = i * step
+    ctx.beginPath()
+    ctx.moveTo(p, 0)
+    ctx.lineTo(p, S)
+    ctx.moveTo(0, p)
+    ctx.lineTo(S, p)
+    ctx.stroke()
+
+    rctx.beginPath()
+    rctx.moveTo(p, 0)
+    rctx.lineTo(p, S)
+    rctx.moveTo(0, p)
+    rctx.lineTo(S, p)
+    rctx.stroke()
+  }
+
+  // Subtle metallic micro-bevel glint along one side of grout lines
+  ctx.strokeStyle = 'rgba(148, 168, 200, 0.14)'
+  ctx.lineWidth = 1.2
+  for (let i = 0; i < cells; i++) {
+    const p = i * step + 3.5
+    ctx.beginPath()
+    ctx.moveTo(p, 0)
+    ctx.lineTo(p, S)
+    ctx.moveTo(0, p)
+    ctx.lineTo(S, p)
+    ctx.stroke()
+  }
+
+  const map = new THREE.CanvasTexture(cMap)
+  map.wrapS = THREE.RepeatWrapping
+  map.wrapT = THREE.RepeatWrapping
+  map.repeat.set(6.5, 6.0)
+  map.anisotropy = 8
+  map.colorSpace = THREE.SRGBColorSpace
+  map.needsUpdate = true
+
+  const roughnessMap = new THREE.CanvasTexture(cRough)
+  roughnessMap.wrapS = THREE.RepeatWrapping
+  roughnessMap.wrapT = THREE.RepeatWrapping
+  roughnessMap.repeat.set(6.5, 6.0)
+  roughnessMap.anisotropy = 8
+  roughnessMap.colorSpace = THREE.NoColorSpace
+  roughnessMap.needsUpdate = true
+
+  return { map, roughnessMap }
+}

@@ -22,7 +22,11 @@ import {
 } from '../store/useExhibitionStore'
 import { gsapCameraRig } from './cameraRig'
 import { ImmersiveRoomScene } from './ImmersiveRoomScene'
-import { createCalibrationGridTexture, createEdgeBlendOverlayTexture } from './textures'
+import {
+  createBasaltTileTextures,
+  createCalibrationGridTexture,
+  createEdgeBlendOverlayTexture,
+} from './textures'
 import {
   AmenitiesGalleryCanvas,
   ArchitecturalPromoCanvas,
@@ -376,39 +380,53 @@ const MAQUETTE_FRAG = /* glsl */ `
     vec3 mapped = whiteModel;
 
     if (uMode < 0.5) {
-      // Ultra-refined ArchViz luxury miniature glass curtain-wall shader (warm champagne interior glow + dark slate structural slabs + twilight sky reflection!)
-      vec2 winGrid = vec2((vWorldPos.x + vWorldPos.z) * 14.5 + vUv.x * 6.0, vWorldPos.y * 34.0);
+      // Final ArchViz photorealistic architectural curtain-wall glazing:
+      // Warm tungsten interior offices with depth gradients, sky-reflective unlit glass, thin champagne aluminum mullions & honed slate roofs!
+      vec2 winGrid = vec2((vWorldPos.x + vWorldPos.z) * 16.0 + vUv.x * 4.0, (vWorldPos.y - 0.58) * 11.4);
       vec2 cell = floor(winGrid);
       vec2 f = fract(winGrid);
 
-      // Crisp thin vertical aluminum mullions + horizontal structural floor spandrel slabs
-      float mullionX = smoothstep(0.08, 0.14, f.x) * smoothstep(0.92, 0.86, f.x);
-      float spandrelY = smoothstep(0.18, 0.26, f.y) * smoothstep(0.90, 0.82, f.y);
+      // Hairline vertical aluminum mullions + sleek structural floor spandrel bands
+      float mullionX = smoothstep(0.04, 0.09, f.x) * smoothstep(0.96, 0.91, f.x);
+      float spandrelY = smoothstep(0.14, 0.21, f.y) * smoothstep(0.93, 0.87, f.y);
       float windowPane = mullionX * spandrelY * (1.0 - isRoof);
 
-      float floorRnd = hash21(vec2(cell.y, floor(vWorldPos.x * 2.2) + floor(vWorldPos.z * 2.2)));
-      float roomRnd = hash21(cell + floor(vWorldPos.xz * 4.0));
-      float litMask = step(0.24, roomRnd * 0.65 + floorRnd * 0.45);
-      float twinkle = 0.86 + 0.14 * sin(uTime * 1.4 + roomRnd * 22.0);
+      float floorRnd = hash21(vec2(cell.y * 1.7, floor(vWorldPos.x * 1.9) + floor(vWorldPos.z * 1.9)));
+      float roomRnd = hash21(cell + floor(vWorldPos.xz * 3.1));
+      float subRnd = hash21(cell * 2.3 + vec2(3.7, 9.1));
 
-      // Warm champagne/ivory interior office lighting near lower/mid floors, crisp cool-white/sky glass toward upper stories
-      vec3 warmInterior = mix(vec3(1.0, 0.84, 0.58), vec3(1.0, 0.94, 0.82), smoothstep(0.4, 0.92, roomRnd));
-      vec3 coolSkyGlass = mix(vec3(0.08, 0.14, 0.24), vec3(0.22, 0.36, 0.56), hNorm);
-      float warmBoost = mix(1.28, 0.85, hNorm);
-      vec3 paneCol = mix(coolSkyGlass * 0.85, warmInterior * warmBoost * twinkle, litMask);
+      // Natural architectural occupancy (~58% warm lit interiors, ~42% cool twilight reflective glass)
+      float litWeight = smoothstep(0.30, 0.62, roomRnd * 0.72 + floorRnd * 0.38);
+      float twinkle = 0.92 + 0.08 * sin(uTime * 1.1 + roomRnd * 19.0);
 
-      // Dark architectural bronze-graphite structural frame & mullions
-      vec3 frameMetal = vec3(0.10, 0.12, 0.16) * (0.65 + 0.45 * ndl);
-      // Warm ground-floor lobby glow right above the plaza
-      float lobbyGlow = (1.0 - smoothstep(0.58, 0.72, vWorldPos.y)) * (1.0 - isRoof) * 0.55;
-      vec3 facade = mix(frameMetal, paneCol, windowPane) + vec3(1.0, 0.82, 0.52) * lobbyGlow;
+      // Realistic interior room depth: brighter warm ceiling wash near top of pane, softer warm amber bounce below
+      float ceilingGrad = mix(0.68, 1.24, smoothstep(0.20, 0.88, f.y));
+      float blindShade = mix(1.0, 0.52, step(0.76, subRnd) * smoothstep(0.55, 0.85, f.y));
+      vec3 warm2700 = vec3(1.00, 0.78, 0.48);
+      vec3 warm3600 = vec3(1.00, 0.91, 0.74);
+      vec3 warmInterior = mix(warm2700, warm3600, smoothstep(0.25, 0.85, subRnd)) * ceilingGrad * blindShade;
 
-      // Subtle architectural light shimmer sweeping gently up the towers
-      float scan = exp(-pow((hNorm - fract(uTime * 0.12)) * 22.0, 2.0));
-      // Sleek dark honed architectural slate roofs (ZERO flat cartoon blue roofs!)
-      vec3 slateRoof = vec3(0.09, 0.11, 0.15) * (0.65 + 0.45 * ndl);
+      // Cool twilight architectural sky-glass reflection on unlit windows (reflects the 180° screen!)
+      vec3 coolSkyGlass = mix(vec3(0.11, 0.17, 0.28), vec3(0.26, 0.40, 0.58), clamp(hNorm * 0.7 + f.y * 0.4, 0.0, 1.0));
+      float glassSheen = pow(max(0.0, 1.0 - abs(f.x - 0.5) * 1.6), 2.0) * 0.18;
+      vec3 unlitPane = coolSkyGlass + vec3(0.35, 0.52, 0.76) * glassSheen;
+
+      float warmBoost = mix(1.16, 0.88, hNorm);
+      vec3 paneCol = mix(unlitPane, warmInterior * warmBoost * twinkle, litWeight);
+
+      // Satin architectural champagne-graphite aluminum mullions & horizontal spandrels
+      vec3 spandrelMetal = mix(vec3(0.14, 0.155, 0.19), vec3(0.24, 0.23, 0.24), smoothstep(0.05, 0.20, f.y)) * (0.72 + 0.36 * ndl);
+      // Warm glowing double-height retail/lobby storefront along the ground podium
+      float lobbyBand = (1.0 - smoothstep(0.58, 0.70, vWorldPos.y)) * (1.0 - isRoof);
+      vec3 facade = mix(spandrelMetal, paneCol, windowPane);
+      facade = mix(facade, vec3(1.0, 0.86, 0.62) * (0.72 + 0.35 * mullionX), lobbyBand * 0.62);
+
+      // Subtle architectural light pulse rising across the glass curtain-wall
+      float scan = exp(-pow((hNorm - fract(uTime * 0.10)) * 20.0, 2.0));
+      // Sleek honed dark slate rooftop deck
+      vec3 slateRoof = vec3(0.11, 0.13, 0.17) * (0.70 + 0.40 * ndl);
       mapped = mix(facade, slateRoof, isRoof);
-      mapped += vec3(1.0, 0.86, 0.62) * scan * 0.22 * (1.0 - isRoof);
+      mapped += vec3(1.0, 0.88, 0.66) * scan * 0.18 * (1.0 - isRoof);
     } else if (uMode < 1.5) {
       vec2 g = abs(fract(vec2(vWorldPos.x * 14.0 + vWorldPos.z * 14.0, vWorldPos.y * 20.0) - 0.5) - 0.5);
       float wire = smoothstep(0.44, 0.49, max(g.x, g.y));
@@ -478,12 +496,13 @@ const RECT_BEAM_FRAG = /* glsl */ `
     float shimmer = 0.92 + 0.08 * sin(vUv.y * 14.0 - uTime * 2.2);
     float techAlpha = (0.14 + 0.86 * axial) * sheetFill * shimmer * uOpacity;
 
-    // True 3D world-space optical lens mist (0..0.75m from physical lens ONLY — mathematically 0.000 on the 180° screen!)
+    // True 3D world-space photographic optical lens haze (0..0.95m from physical lens ONLY — soft feathered cone, 0.000 on screen!)
     float distFromLens = length(vWorldPos - uLensPos);
-    float worldFalloff = 1.0 - smoothstep(0.06, 0.78, distFromLens);
-    float mistAlpha = worldFalloff * worldFalloff * shimmer * uAmbientMist;
+    float worldFalloff = 1.0 - smoothstep(0.04, 0.95, distFromLens);
+    float softSideFeather = smoothstep(0.0, 0.26, vUv.x) * smoothstep(1.0, 0.74, vUv.x);
+    float mistAlpha = pow(worldFalloff, 1.85) * (0.35 + 0.65 * softSideFeather) * shimmer * uAmbientMist;
 
-    vec3 mistCol = vec3(0.45, 0.78, 1.0) * (1.0 + 0.7 * worldFalloff);
+    vec3 mistCol = vec3(0.58, 0.84, 1.0) * (0.95 + 0.65 * worldFalloff);
     vec3 techCol = uColor * (1.05 + 0.45 * cornerEdge);
     float totalAlpha = clamp(techAlpha + mistAlpha, 0.0, 0.85);
     vec3 outCol = mix(mistCol, techCol, clamp(techAlpha / max(totalAlpha, 0.0001), 0.0, 1.0));
@@ -1977,8 +1996,15 @@ function SceneGpuWarmup() {
 }
 
 export function ExhibitionRoomScene() {
-  // v=12 adds Pro-AV line-array PA towers & 2-way surround speakers on top of ArchViz maquette & upgraded projectors!
-  const { scene } = useGLTF(`${import.meta.env.BASE_URL}models/projection_room_4proj.glb?v=12`)
+  // v=13 Final ArchViz: 3D tower floor ledges/fins/crowns, reflecting pools, lush landscape, ribbed side walls & basalt tile floor!
+  const { scene } = useGLTF(`${import.meta.env.BASE_URL}models/projection_room_4proj.glb?v=13`)
+  const basaltTiles = useMemo(() => createBasaltTileTextures(), [])
+  useEffect(() => {
+    return () => {
+      basaltTiles.map.dispose()
+      basaltTiles.roughnessMap.dispose()
+    }
+  }, [basaltTiles])
   const markBootCheckpoint = useExhibitionStore((s) => s.markBootCheckpoint)
 
   useEffect(() => {
@@ -2891,13 +2917,13 @@ export function ExhibitionRoomScene() {
       <hemisphereLight args={['#c8ddff', '#1c1a18', studioLight ? 0.88 : 0.42]} />
       <directionalLight position={[1.5, 7.2, 6.2]} intensity={studioLight ? 1.15 : 0.65} color="#eef4ff" />
       <directionalLight position={[-5.5, 5.2, 4.0]} intensity={studioLight ? 0.95 : 0.45} color="#ffdfb0" />
-      {/* Warm architectural wall-washer coves framing Left & Right walls */}
-      <pointLight position={[-7.85, 3.1, -0.6]} intensity={studioLight ? 34 : 22} distance={13.5} color="#ffd08e" />
-      <pointLight position={[7.85, 3.1, -0.6]} intensity={studioLight ? 34 : 22} distance={13.5} color="#ffd08e" />
-      {/* Cool sapphire screen bounce onto dark basalt floor */}
-      <pointLight position={[0.0, 1.9, -2.3]} intensity={studioLight ? 16 : 12} distance={11} color="#6bb8ff" />
+      {/* Warm architectural wall-washer coves grazing Left & Right ribbed side walls */}
+      <pointLight position={[-7.65, 3.25, -1.65]} intensity={studioLight ? 44 : 26} distance={15.0} color="#ffd394" />
+      <pointLight position={[7.65, 3.25, -1.65]} intensity={studioLight ? 44 : 26} distance={15.0} color="#ffd394" />
+      {/* Cool sapphire screen bounce onto honed basalt tile floor */}
+      <pointLight position={[0.0, 2.25, -2.1]} intensity={studioLight ? 24 : 16} distance={13.5} color="#76beff" />
       {/* Warm golden halo floor-bounce right beneath the floating maquette pedestal */}
-      <pointLight position={[0.0, 0.24, 1.45]} intensity={activeAmenityId ? 4 : studioLight ? 11 : 8} distance={5.4} color="#ffc978" />
+      <pointLight position={[0.0, 0.30, 1.45]} intensity={activeAmenityId ? 4 : studioLight ? 14 : 9} distance={6.2} color="#ffcf82" />
       {/* Dedicated warm lighting for Luxury Tiered Seating, Wood Entrance Door & GL Gallery Kiosk */}
       <pointLight position={[0.0, 4.1, 8.2]} intensity={studioLight ? 22 : 11} distance={14} color="#ffe0b5" />
       <pointLight position={[6.5, 2.7, 5.4]} intensity={studioLight ? 20 : 11} distance={10} color="#ffdba8" />
@@ -2917,7 +2943,7 @@ export function ExhibitionRoomScene() {
 
       <primitive object={scene} onPointerDown={handlePointerDown} onClick={handleRoomAClick} />
 
-      {/* Sleek Dark Polished Architectural Basalt Floor (ZERO sci-fi blue gridHelper!) */}
+      {/* Large-Format Honed Dark Basalt Stone Tile Floor with Architectural Screen & Cove Reflections */}
       <mesh
         rotation={[-Math.PI / 2, 0, 0]}
         position={[0, 0.002, 2.8]}
@@ -2925,17 +2951,19 @@ export function ExhibitionRoomScene() {
       >
         <planeGeometry args={[17, 16]} />
         <MeshReflectorMaterial
-          blur={[220, 80]}
+          map={basaltTiles.map}
+          roughnessMap={basaltTiles.roughnessMap}
+          blur={[280, 96]}
           resolution={512}
-          mixBlur={0.76}
-          mixStrength={studioLight ? 2.25 : 2.55}
-          roughness={studioLight ? 0.21 : 0.24}
-          depthScale={0.38}
+          mixBlur={0.82}
+          mixStrength={studioLight ? 1.95 : 2.35}
+          roughness={studioLight ? 0.56 : 0.48}
+          depthScale={0.34}
           minDepthThreshold={0.4}
           maxDepthThreshold={1.4}
-          color={studioLight ? '#11141c' : '#0b0d13'}
-          metalness={0.36}
-          mirror={0.80}
+          color={studioLight ? '#5c6678' : '#3a4252'}
+          metalness={0.28}
+          mirror={0.68}
         />
       </mesh>
 
@@ -3078,5 +3106,5 @@ export function ExhibitionRoomScene() {
   )
 }
 
-useGLTF.preload(`${import.meta.env.BASE_URL}models/projection_room_4proj.glb?v=12`)
+useGLTF.preload(`${import.meta.env.BASE_URL}models/projection_room_4proj.glb?v=13`)
 useGLTF.preload(`${import.meta.env.BASE_URL}models/immersive_room_5proj.glb?v=5`)
