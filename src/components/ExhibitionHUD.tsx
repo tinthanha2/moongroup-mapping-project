@@ -829,10 +829,10 @@ export function ExhibitionHUD({ onJumpToScene, onJumpToProgress }: ExhibitionHUD
                       ariaLabel="Chọn kịch bản nội dung phòng Immersive"
                       value={immersiveTheme}
                       options={[
+                        { id: 'horizon360', label: 'Chân trời 360°' },
                         { id: 'panorama360', label: 'Nhà mẫu 360°' },
-                        { id: 'aurora', label: 'Sóng 360°' },
-                        { id: 'calibration', label: 'Calib' },
                         { id: 'botanical', label: 'Vườn Sáng' },
+                        { id: 'calibration', label: 'Calib' },
                       ]}
                       onChange={(th: ImmersiveTheme) => setImmersiveTheme(th)}
                     />

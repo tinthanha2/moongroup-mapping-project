@@ -2,7 +2,7 @@ import { create } from 'zustand'
 
 export type RoomZone = 'A' | 'B'
 export type ImmersiveSubView = 'scroll' | 'cube' | 'rig' | 'floor'
-export type ImmersiveTheme = 'panorama360' | 'aurora' | 'calibration' | 'botanical'
+export type ImmersiveTheme = 'horizon360' | 'panorama360' | 'botanical' | 'calibration'
 export type WallContentMode =
   | 'arch_promo'
   | 'real_video'
@@ -127,134 +127,147 @@ export const CAMERA_SCROLL_WAYPOINTS: CameraScrollWaypoint[] = [
     progress: 0.0,
     sceneId: 0,
     projFocus: 'all',
-    camPos: [0.0, 2.58, 8.55],
-    camTarget: [0.0, 1.98, -3.0],
-    fov: 50,
+    // Low-luxury symmetrical establishing shot from VIP seating crest: frames 180° screen, floating 3D maquette, basalt reflections & 7 ceiling projectors!
+    camPos: [0.0, 2.38, 8.35],
+    camTarget: [0.0, 1.88, -3.0],
+    fov: 48,
   },
   {
     id: 's2-all-4proj',
     progress: 0.095,
     sceneId: 1,
     projFocus: 'all',
-    camPos: [0.0, 2.72, 4.48],
-    camTarget: [0.0, 3.00, -2.25],
-    fov: 62,
+    // Graceful upward crane glide showcasing all 4 wall laser projectors + beams converging on the 180° screen
+    camPos: [0.0, 2.78, 4.75],
+    camTarget: [0.0, 2.86, -2.35],
+    fov: 60,
   },
   {
     id: 's2-proj-p1',
     progress: 0.15,
     sceneId: 1,
     projFocus: 'p1',
-    // Over-the-shoulder POV behind P1: frames full P1 chassis + lens + beam + entire Left Wing 45° throw footprint cleanly opposite right HUD!
-    camPos: [-1.05, 4.44, 1.95],
-    camTarget: [-3.15, 2.48, -2.55],
-    fov: 64,
+    // Smooth orbital ceiling rail — over-the-shoulder POV behind P1 framing full left wing throw footprint
+    camPos: [-1.25, 4.34, 2.15],
+    camTarget: [-3.45, 2.32, -2.55],
+    fov: 62,
   },
   {
     id: 's2-proj-p2',
     progress: 0.205,
     sceneId: 1,
     projFocus: 'p2',
-    // Over-the-shoulder 3/4 diagonal POV behind P2: frames full P2 body + beam + entire Center-Left flat screen throw zone + dual 15% overlaps!
-    camPos: [-2.45, 4.38, 1.55],
-    camTarget: [-0.70, 2.28, -3.80],
-    fov: 64,
+    // Continuous curved arc gliding smoothly from P1 to P2 (zero harsh sideways jump!)
+    camPos: [-0.95, 4.28, 1.82],
+    camTarget: [-1.62, 2.24, -3.76],
+    fov: 62,
   },
   {
     id: 's2-proj-p3',
     progress: 0.26,
     sceneId: 1,
     projFocus: 'p3',
-    // Over-the-shoulder 3/4 diagonal POV behind P3: frames full P3 body + beam + entire Center-Right flat screen throw zone + dual 15% overlaps!
-    camPos: [2.45, 4.38, 1.55],
-    camTarget: [0.70, 2.28, -3.80],
-    fov: 64,
+    // Symmetrical smooth glide across center flat seam to P3
+    camPos: [0.95, 4.28, 1.82],
+    camTarget: [1.62, 2.24, -3.76],
+    fov: 62,
   },
   {
     id: 's2-proj-p4',
     progress: 0.315,
     sceneId: 1,
     projFocus: 'p4',
-    // Over-the-shoulder POV behind P4: frames full P4 chassis + lens + beam + entire Right Wing 45° throw footprint cleanly opposite left HUD!
-    camPos: [1.05, 4.44, 1.95],
-    camTarget: [3.15, 2.48, -2.55],
-    fov: 64,
+    // Over-the-shoulder POV behind P4 closing the 180° curved arc on the right wing
+    camPos: [1.25, 4.34, 2.15],
+    camTarget: [3.45, 2.32, -2.55],
+    fov: 62,
   },
   {
     id: 's3-p5-approach',
     progress: 0.375,
     sceneId: 2,
     projFocus: 'all',
-    camPos: [-3.15, 3.65, 4.35],
-    camTarget: [0.0, 2.25, 1.45],
-    fov: 54,
+    // Sweeping architectural crane descent from P4 right wing around the 3-tower maquette
+    camPos: [2.75, 3.32, 4.15],
+    camTarget: [0.0, 1.48, 1.45],
+    fov: 50,
   },
   {
     id: 's3-p5-downward-pov',
     progress: 0.435,
     sceneId: 2,
     projFocus: 'all',
-    // Hero framing showcasing all 4 angled maquette projectors (P5 Front, P6 Left, P7 Right, P8 Back) converging onto all 4 facades of the 3.76m maquette!
-    camPos: [0.0, 3.35, 5.25],
-    camTarget: [0.0, 1.42, 1.45],
-    fov: 54,
+    // Director's 3/4 diagonal architectural hero shot of the 3-tower maquette, reflecting pools, sculpted trees & all 4 converging beams (P5–P8)
+    camPos: [-2.25, 2.86, 4.86],
+    camTarget: [0.0, 1.24, 1.45],
+    fov: 48,
   },
   {
     id: 's4-gallery-hold-start',
-    progress: 0.488,
+    progress: 0.486,
     sceneId: 3,
     projFocus: 'all',
-    // Arrive squarely behind the GL Touch Control Desk so all 4 touch cards + footer sit 100% above bottom dock, framing 180° Screen & Maquette!
-    camPos: [-7.48, 1.82, 7.12],
-    camTarget: [-3.85, 0.56, 0.10],
-    fov: 60,
+    // Intimate Steadicam arrival squarely behind the GL Touch Control Desk framing all 4 cards + maquette + 180° wall
+    camPos: [-7.46, 1.80, 7.08],
+    camTarget: [-3.75, 0.58, 0.14],
+    fov: 59,
   },
   {
     id: 's4-gallery-seating',
-    progress: 0.518,
+    progress: 0.516,
     sceneId: 3,
     projFocus: 'all',
-    // Hold squarely behind the GL Kiosk across the full Gallery scroll band so visitors can read & click all 4 cards effortlessly!
-    camPos: [-7.48, 1.82, 7.12],
-    camTarget: [-3.85, 0.56, 0.10],
-    fov: 60,
+    // Zero-drift hold plateau behind GL Kiosk for effortless reading & clicking
+    camPos: [-7.46, 1.80, 7.08],
+    camTarget: [-3.75, 0.58, 0.14],
+    fov: 59,
+  },
+  {
+    id: 's4-to-s5-plaza-sweep',
+    progress: 0.548,
+    sceneId: 4,
+    projFocus: 'all',
+    // Wide architectural Steadicam sweep AROUND the front of the maquette (NEVER clips through the 3 towers!) leading toward the acoustic Control Room door
+    camPos: [2.15, 2.22, 4.75],
+    camTarget: [5.45, 1.72, -1.85],
+    fov: 50,
   },
   {
     id: 's5-tech-door-approach',
-    progress: 0.565,
+    progress: 0.580,
     sceneId: 4,
     projFocus: 'all',
-    // Glide past right screen wing toward Tech Room door
-    camPos: [7.28, 1.72, -1.65],
-    camTarget: [7.35, 1.42, -5.85],
+    // Glide gracefully past right screen wing straight into the opening acoustic door
+    camPos: [7.22, 1.72, -1.75],
+    camTarget: [7.15, 1.44, -5.85],
     fov: 46,
   },
   {
     id: 's5-tech-room-entry',
-    progress: 0.605,
+    progress: 0.615,
     sceneId: 4,
     projFocus: 'all',
-    camPos: [6.85, 1.56, -6.32],
-    camTarget: [3.45, 1.15, -7.90],
+    camPos: [6.75, 1.56, -6.28],
+    camTarget: [3.35, 1.15, -7.92],
     fov: 46,
   },
   {
     id: 's5-workstation',
-    progress: 0.645,
+    progress: 0.650,
     sceneId: 4,
     projFocus: 'all',
-    camPos: [3.10, 1.44, -5.82],
+    camPos: [3.10, 1.42, -5.82],
     camTarget: [3.10, 1.06, -7.96],
-    fov: 48,
+    fov: 47,
   },
   {
     id: 's6-tech-exit',
     progress: 0.70,
     sceneId: 5,
     projFocus: 'all',
-    // Exit Tech Room cleanly back out past the right screen wing into Room A!
-    camPos: [7.15, 1.74, -1.85],
-    camTarget: [2.60, 1.68, 3.40],
+    // Smooth architectural pull-out from Control Room back past the right screen wing
+    camPos: [7.05, 1.76, -1.75],
+    camTarget: [3.20, 1.66, 3.60],
     fov: 52,
   },
   {
@@ -262,19 +275,19 @@ export const CAMERA_SCROLL_WAYPOINTS: CameraScrollWaypoint[] = [
     progress: 0.75,
     sceneId: 5,
     projFocus: 'all',
-    // Arrive right beside the maquette turning straight toward the Walnut Double Portal Door into Room B!
-    camPos: [2.55, 1.88, 3.55],
+    // Sweeping hero turn beside the maquette aligning squarely with the Walnut Double Portal Door into Immersive 360°
+    camPos: [2.85, 1.82, 4.15],
     camTarget: [11.20, 1.68, 5.40],
-    fov: 54,
+    fov: 52,
   },
   {
     id: 's6-corridor-glide',
     progress: 0.80,
     sceneId: 5,
     projFocus: 'all',
-    // Glide smoothly down the Smoked-Oak Light-Trap Corridor right into Room B!
+    // Centered Steadicam push-in down the illuminated Smoked-Oak Light-Trap Corridor
     camPos: [10.35, 1.68, 5.40],
-    camTarget: [16.50, 1.72, 5.40],
+    camTarget: [16.50, 1.70, 5.40],
     fov: 56,
   },
   {
@@ -282,40 +295,40 @@ export const CAMERA_SCROLL_WAYPOINTS: CameraScrollWaypoint[] = [
     progress: 0.85,
     sceneId: 5,
     projFocus: 'all',
-    // Standing dead-center inside Room B ([15.40, 1.68, 5.40]) facing NE corner — visitor can drag mouse 360° to look around all 4 walls, floor & 5× UST rig!
+    // Center-standing 360° immersion inside the 8×8m cube facing the glowing architectural horizon & mirror water floor
     camPos: [15.40, 1.68, 5.40],
-    camTarget: [18.20, 1.72, 2.60],
-    fov: 68,
+    camTarget: [18.20, 1.66, 2.60],
+    fov: 66,
   },
   {
     id: 's6-immersive-ust-rig',
     progress: 0.895,
     sceneId: 5,
     projFocus: 'all',
-    // Standing at Room B center tilting smoothly UP to showcase all 5 radial UST ceiling projectors & volumetric beams!
+    // Smooth upward tilt showcasing all 5 radial UST ceiling projectors & 3D tubular box-truss rig
     camPos: [15.40, 1.56, 5.40],
     camTarget: [16.50, 3.72, 4.30],
-    fov: 68,
+    fov: 66,
   },
   {
     id: 's7-return-corridor',
     progress: 0.945,
     sceneId: 6,
     projFocus: 'all',
-    // Smooth return glide through the illuminated Light-Trap Corridor back into Room A!
+    // Smooth return glide through the Smoked-Oak Corridor back into the main exhibition hall
     camPos: [10.25, 1.72, 5.40],
-    camTarget: [2.20, 1.98, 1.45],
-    fov: 54,
+    camTarget: [2.20, 1.92, 1.45],
+    fov: 52,
   },
   {
     id: 's7-closing-finale',
     progress: 1.0,
     sceneId: 6,
     projFocus: 'all',
-    // Full-circle closing hero view mirroring Scene 01 (slightly shifted left so the 180° screen & 3-tower maquette balance the right-hand Contact Form cleanly!)
-    camPos: [-0.65, 2.60, 8.68],
-    camTarget: [0.85, 1.96, -3.0],
-    fov: 50,
+    // Full-circle asymmetric closing crane composition balancing the 180° screen & 3D maquette against the right-side Contact panel
+    camPos: [-0.95, 2.46, 8.52],
+    camTarget: [0.95, 1.88, -3.0],
+    fov: 48,
   },
 ]
 
@@ -582,7 +595,7 @@ export const SCENE_CHAPTERS: SceneChapterSpec[] = [
     editorialSide: 'left',
     editorialTitle: 'Phòng Immersive 360°\n4 Tường & Sàn Tương Tác',
     editorialSummary:
-      'Đứng ngay chính giữa khối lập phương 8.0m × 8.0m phủ kín 4 tường 360° và mặt sàn tương tác bởi 5 máy chiếu siêu gần UST. Trải nghiệm không gian Nhà mẫu 360° trực quan: giữ và kéo chuột để xoay nhìn quanh phòng hoặc nhấp vào tường và sàn để tạo sóng tương tác.',
+      'Khối lập phương 8.0m × 8.0m tách riêng nội dung 4 tường toàn cảnh 360° và mặt sàn nước tương tác theo chuẩn Showroom Immersive thực tế, kết hợp chế độ Nhà mẫu 360° tự tính phối cảnh theo góc nhìn người đứng.',
     editorialMetrics: [
       { value: '8×8m', label: '4 tường + sàn' },
       { value: '5× UST', label: 'TR 0.34–0.47' },
@@ -1168,7 +1181,7 @@ export const useExhibitionStore = create<ExhibitionStore>((set) => ({
   currentWalkZone: 'A',
   activeScene: 0,
   immersiveSubView: 'scroll',
-  immersiveTheme: 'panorama360',
+  immersiveTheme: 'horizon360',
   immersiveProjectors: [true, true, true, true, true],
   immersiveBeams: true,
   immersiveSensors: false,

@@ -32,15 +32,28 @@ const IMM_WALL_FRAG = /* glsl */ `
   varying vec2 vUv;
   varying vec3 vWorldPos;
 
+  float hash11(float p) {
+    p = fract(p * 0.1031);
+    p *= p + 33.33;
+    p *= p + p;
+    return fract(p);
+  }
+
+  float hash21(vec2 p) {
+    p = fract(p * vec2(123.34, 456.21));
+    p += dot(p, p + 45.32);
+    return fract(p.x * p.y);
+  }
+
+  // Dynamic Head-Tracked CAVE 360° projection: rays originate from live viewer cameraPosition
+  // so walls & floor NEVER fold or kink at 90° corners even while walking off-center in 3D!
   vec3 sampleEquirect360(vec3 worldPos, float yawOff) {
-    // True perspective-corrected CAVE 360° ray from visitor eye at Room center [15.40, 1.68, 5.40]
-    vec3 dir = normalize(worldPos - vec3(15.40, 1.68, 5.40));
+    vec3 dir = normalize(worldPos - cameraPosition);
     float phi = atan(dir.x, -dir.z) + yawOff;
     float u = fract(phi / 6.28318530718 + 0.5);
     float v = clamp(asin(clamp(dir.y, -1.0, 1.0)) / 3.14159265359 + 0.5, 0.002, 0.998);
     vec3 srgb = texture2D(uPanoTex, vec2(u, v)).rgb;
-    // Balanced cinema projection curve so bright warm interior renders naturally without blowing out highlights
-    return pow(clamp(srgb, 0.0, 1.0), vec3(1.12)) * 0.92;
+    return pow(clamp(srgb, 0.0, 1.0), vec3(1.10)) * 0.94;
   }
 
   void main() {
@@ -50,31 +63,71 @@ const IMM_WALL_FRAG = /* glsl */ `
       return;
     }
 
-    float theta = vUv.x * 6.2831853;
-    float y = vUv.y;
-    vec3 col = vec3(0.03, 0.05, 0.09);
+    // Continuous 360° room-center azimuth so all 4 corner seams dissolve invisibly!
+    vec3 rel = vWorldPos - vec3(15.40, 0.0, 5.40);
+    float theta = atan(rel.x, -rel.z) + 3.14159265;
+    float y = clamp(vWorldPos.y / 3.88, 0.0, 1.0);
+    vec3 col = vec3(0.025, 0.045, 0.085);
 
     if (uTheme == 3) {
       vec3 fallback = mix(vec3(0.06, 0.09, 0.14), vec3(0.12, 0.14, 0.18), y);
       col = mix(fallback, sampleEquirect360(vWorldPos, uYawOffset), uPanoReady);
     } else if (uTheme == 0) {
-      col = mix(vec3(0.04, 0.08, 0.16), vec3(0.02, 0.035, 0.075), y);
-      float w1 = 0.56 + 0.14 * sin(theta * 2.0 + uTime * 0.55) + 0.06 * cos(theta * 4.0 - uTime * 0.35);
-      float w2 = 0.42 + 0.11 * cos(theta * 3.0 - uTime * 0.45) + 0.05 * sin(theta * 6.0 + uTime * 0.25);
-      float w3 = 0.24 + 0.07 * sin(theta * 4.0 + uTime * 0.7);
-      float d1 = exp(-pow((y - w1) / 0.042, 2.0));
-      float d2 = exp(-pow((y - w2) / 0.034, 2.0));
-      float d3 = exp(-pow((y - w3) / 0.050, 2.0));
-      col += vec3(0.92, 0.74, 0.44) * d1 * 1.05;
-      col += vec3(0.24, 0.78, 1.00) * d2 * 0.98;
-      col += vec3(0.14, 0.76, 0.62) * d3 * 0.68;
-      float rays = pow(0.5 + 0.5 * sin(theta * 8.0 + uTime * 0.25), 10.0) * exp(-pow((y - 0.45) / 0.38, 2.0));
-      col += vec3(0.84, 0.70, 0.48) * rays * 0.28;
-      float horizon = exp(-pow(y / 0.10, 2.0));
-      col += vec3(0.32, 0.78, 0.96) * horizon * 0.42;
-      float gx = smoothstep(0.985, 1.0, abs(cos(theta * 16.0)));
-      float gy = smoothstep(0.988, 1.0, abs(cos(y * 3.14159 * 6.0)));
-      col += vec3(0.45, 0.76, 1.0) * (gx + gy) * 0.10;
+      // REAL-WORLD IMMERSIVE SHOWROOM HORIZON (Separated Wall-Horizon + Water-Floor Architecture!)
+      // Lower wall (y < 0.14) smoothly becomes misty mirror water meeting the interactive water floor -> ZERO corner distortion!
+      vec3 zenith = vec3(0.018, 0.036, 0.078);
+      vec3 midSky = vec3(0.055, 0.105, 0.205);
+      vec3 horizonCol = vec3(0.26, 0.24, 0.28);
+      col = mix(midSky, zenith, smoothstep(0.28, 0.95, y));
+      col = mix(col, horizonCol, exp(-pow((y - 0.20) / 0.14, 2.0)) * 0.72);
+
+      // Soft warm champagne sunset glow band along the architectural horizon
+      float horizonRibbon = exp(-pow((y - 0.18) / 0.048, 2.0));
+      col += vec3(0.92, 0.72, 0.44) * horizonRibbon * 0.52;
+
+      // Flowing architectural silk aurora ribbons sweeping seamlessly 360° across all 4 walls
+      float w1 = 0.62 + 0.10 * sin(theta * 2.0 + uTime * 0.35) + 0.05 * cos(theta * 5.0 - uTime * 0.22);
+      float w2 = 0.50 + 0.09 * cos(theta * 3.0 - uTime * 0.28) + 0.04 * sin(theta * 6.0 + uTime * 0.18);
+      col += vec3(0.92, 0.74, 0.46) * exp(-pow((y - w1) / 0.055, 2.0)) * 0.58;
+      col += vec3(0.32, 0.78, 1.00) * exp(-pow((y - w2) / 0.048, 2.0)) * 0.62;
+
+      // Seamless 360° Architectural Skyline rising cleanly above the calm water horizon (y = 0.18..0.54)
+      float bCoord = theta * 14.0;
+      float bIdx = floor(bCoord);
+      float bF = fract(bCoord);
+      float bHeight = 0.22 + 0.26 * pow(hash11(bIdx * 1.37), 1.45);
+      float bWidth = step(0.08, bF) * step(bF, 0.92);
+      float inBuilding = step(0.16, y) * step(y, bHeight) * bWidth;
+      if (inBuilding > 0.5) {
+        vec3 bSilhouette = mix(vec3(0.025, 0.042, 0.082), vec3(0.06, 0.10, 0.18), (y - 0.16) / 0.35);
+        vec2 winUv = vec2(bF * 6.0, (y - 0.16) * 65.0);
+        vec2 wCell = floor(winUv);
+        vec2 wF = fract(winUv);
+        float wPane = step(0.22, wF.x) * step(wF.x, 0.78) * step(0.25, wF.y) * step(wF.y, 0.75);
+        float wLit = step(0.52, hash21(wCell + vec2(bIdx * 3.1, 1.7)));
+        float wTwinkle = 0.75 + 0.25 * sin(uTime * 1.5 + bIdx + wCell.y * 2.3);
+        vec3 wCol = mix(vec3(0.98, 0.82, 0.52), vec3(0.62, 0.88, 1.0), hash21(wCell * 2.1));
+        col = bSilhouette + wCol * wPane * wLit * wTwinkle * 0.78;
+      }
+
+      // Soft misty water reflection below y = 0.18 seamlessly merging into the 8×8m interactive water floor!
+      if (y < 0.18) {
+        float refl = smoothstep(0.0, 0.18, y);
+        float shimmer = 0.5 + 0.5 * sin(theta * 36.0 + uTime * 1.4 + y * 40.0);
+        vec3 waterEdge = mix(vec3(0.028, 0.056, 0.105), vec3(0.09, 0.15, 0.24), refl);
+        waterEdge += vec3(0.88, 0.72, 0.46) * pow(shimmer, 4.0) * refl * 0.24;
+        waterEdge += vec3(0.28, 0.76, 0.96) * (1.0 - refl) * 0.16;
+        col = waterEdge;
+      }
+
+      // Gently rising golden light fireflies / atmospheric embers across all 4 walls
+      vec2 pGrid = vec2(theta * 7.5, y * 5.0 - uTime * 0.16);
+      vec2 pCell = floor(pGrid);
+      vec2 pF = fract(pGrid) - 0.5;
+      float pRnd = hash21(pCell);
+      vec2 pOff = vec2(hash21(pCell + 7.1) - 0.5, hash21(pCell + 13.7) - 0.5) * 0.55;
+      float pGlow = exp(-length(pF - pOff) * 14.0) * step(0.68, pRnd);
+      col += vec3(1.0, 0.86, 0.58) * pGlow * (0.55 + 0.45 * sin(uTime * 2.4 + pRnd * 18.0));
     } else if (uTheme == 1) {
       col = vec3(0.04, 0.06, 0.10);
       float localU = fract(vUv.x * 4.0);
@@ -133,12 +186,13 @@ const IMM_FLOOR_FRAG = /* glsl */ `
   varying vec3 vWorldPos;
 
   vec3 sampleEquirect360Floor(vec3 worldPos, float yawOff) {
-    vec3 dir = normalize(worldPos - vec3(15.40, 1.68, 5.40));
+    // Dynamic Head-Tracked CAVE floor ray from live cameraPosition -> zero 90° wall-floor bend while walking!
+    vec3 dir = normalize(worldPos - cameraPosition);
     float phi = atan(dir.x, -dir.z) + yawOff;
     float u = fract(phi / 6.28318530718 + 0.5);
     float v = clamp(asin(clamp(dir.y, -1.0, 1.0)) / 3.14159265359 + 0.5, 0.002, 0.998);
     vec3 srgb = texture2D(uPanoTex, vec2(u, v)).rgb;
-    return pow(clamp(srgb, 0.0, 1.0), vec3(1.12)) * 0.92;
+    return pow(clamp(srgb, 0.0, 1.0), vec3(1.10)) * 0.94;
   }
 
   void main() {
@@ -151,25 +205,36 @@ const IMM_FLOOR_FRAG = /* glsl */ `
     vec2 p = vUv * 2.0 - 1.0;
     float edgeDist = 1.0 - max(abs(p.x), abs(p.y));
     float radC = length(p);
-    vec3 col = vec3(0.03, 0.055, 0.11);
+    vec3 col = vec3(0.025, 0.052, 0.102);
 
     if (uTheme == 3) {
       vec3 fallback = vec3(0.09, 0.11, 0.15);
       col = mix(fallback, sampleEquirect360Floor(vWorldPos, uYawOffset), uPanoReady);
     } else if (uTheme == 0) {
-      float borderGlow = exp(-pow(edgeDist / 0.16, 2.0));
-      col += vec3(0.32, 0.78, 0.98) * borderGlow * 0.42;
-      float gx = smoothstep(0.975, 1.0, abs(cos(p.x * 3.14159 * 8.0)));
-      float gy = smoothstep(0.975, 1.0, abs(cos(p.y * 3.14159 * 8.0)));
-      col += vec3(0.40, 0.74, 0.96) * max(gx, gy) * 0.14;
-      float amb1 = length(p - vec2(-0.34, 0.22));
-      float amb2 = length(p - vec2(0.30, -0.26));
-      float r1 = pow(0.5 + 0.5 * cos(amb1 * 26.0 - uTime * 2.4), 5.0) * exp(-amb1 * 2.6);
-      float r2 = pow(0.5 + 0.5 * cos(amb2 * 24.0 - uTime * 2.1 + 1.5), 5.0) * exp(-amb2 * 2.8);
-      col += vec3(0.22, 0.86, 0.74) * r1 * 0.55;
-      col += vec3(0.90, 0.72, 0.44) * r2 * 0.48;
-      float comp = smoothstep(0.015, 0.0, abs(radC - 0.56));
-      col += vec3(0.88, 0.74, 0.48) * comp * 0.36;
+      // Interactive Mirror Water & Bioluminescent Caustics Floor matching the 4 walls' misty water edge seamlessly!
+      float caustic1 = sin(p.x * 9.0 + uTime * 0.75 + sin(p.y * 7.0 - uTime * 0.55));
+      float caustic2 = cos(p.y * 10.0 - uTime * 0.65 + cos(p.x * 8.0 + uTime * 0.48));
+      float caustics = pow(0.5 + 0.5 * caustic1 * caustic2, 3.0);
+      col += vec3(0.18, 0.52, 0.76) * caustics * 0.34;
+
+      // Soft misty water-edge glow blending seamlessly into the 4 wall bases
+      float borderGlow = exp(-pow(edgeDist / 0.18, 2.0));
+      col += vec3(0.26, 0.68, 0.92) * borderGlow * 0.34;
+
+      // Subtle golden architectural compass rings + drifting luminous water particles (like Koi/lantern trails!)
+      float comp1 = smoothstep(0.012, 0.0, abs(radC - 0.58));
+      float comp2 = smoothstep(0.010, 0.0, abs(radC - 0.28));
+      col += vec3(0.88, 0.74, 0.48) * (comp1 * 0.24 + comp2 * 0.16);
+
+      // Two graceful orbiting golden light-koi trails gliding across the water floor
+      vec2 koi1 = vec2(cos(uTime * 0.42) * 0.48, sin(uTime * 0.68) * 0.38);
+      vec2 koi2 = vec2(sin(uTime * 0.36 + 2.1) * 0.44, cos(uTime * 0.54 + 1.2) * 0.46);
+      float dK1 = length(p - koi1);
+      float dK2 = length(p - koi2);
+      col += vec3(1.0, 0.82, 0.48) * exp(-dK1 * 9.5) * 0.85;
+      col += vec3(0.26, 0.92, 0.76) * exp(-dK2 * 9.5) * 0.75;
+      col += vec3(0.95, 0.78, 0.46) * pow(0.5 + 0.5 * cos(dK1 * 28.0 - uTime * 3.2), 5.0) * exp(-dK1 * 3.5) * 0.42;
+      col += vec3(0.24, 0.88, 0.74) * pow(0.5 + 0.5 * cos(dK2 * 26.0 - uTime * 2.9), 5.0) * exp(-dK2 * 3.5) * 0.38;
     } else if (uTheme == 1) {
       col = vec3(0.04, 0.06, 0.10);
       float gx = smoothstep(0.95, 1.0, abs(cos(p.x * 3.14159 * 8.0)));
@@ -296,6 +361,7 @@ export function ImmersiveRoomScene({
   const { scene } = useGLTF(`${import.meta.env.BASE_URL}models/immersive_room_5proj.glb?v=5`)
 
   const activeScene = useExhibitionStore((s) => s.activeScene)
+  const currentWalkZone = useExhibitionStore((s) => s.currentWalkZone)
   const immersiveSubView = useExhibitionStore((s) => s.immersiveSubView)
   const scrollProgress = useExhibitionStore((s) => s.scrollProgress)
   const freeOrbit = useExhibitionStore((s) => s.freeOrbit)
@@ -315,6 +381,7 @@ export function ImmersiveRoomScene({
   }, [markBootCheckpoint])
 
   const westDoorPivotRef = useRef<THREE.Object3D | null>(null)
+  const baseboardMeshesRef = useRef<THREE.Mesh[]>([])
   const beamMeshesRef = useRef<(THREE.Mesh | null)[]>([null, null, null, null, null])
   const lastRippleIdRef = useRef(0)
   const rippleStartRef = useRef(-10)
@@ -338,7 +405,7 @@ export function ImmersiveRoomScene({
             uniforms: {
               uTime: { value: 0 },
               uPower: { value: 1.0 },
-              uTheme: { value: 3 },
+              uTheme: { value: 0 },
               uPanoTex: { value: fallbackPanoTex },
               uPanoReady: { value: 0.0 },
               // Align living room + dining table + kitchen directly toward initial NE look direction [18.2, 1.72, 2.6]
@@ -360,7 +427,7 @@ export function ImmersiveRoomScene({
         uniforms: {
           uTime: { value: 0 },
           uPower: { value: 1.0 },
-          uTheme: { value: 3 },
+          uTheme: { value: 0 },
           uPanoTex: { value: fallbackPanoTex },
           uPanoReady: { value: 0.0 },
           uYawOffset: { value: -0.84 },
@@ -465,9 +532,15 @@ export function ImmersiveRoomScene({
     const beamNames = ['Beam_1_North', 'Beam_2_East', 'Beam_3_South', 'Beam_4_West', 'Beam_5_Floor']
 
     const bMeshes: (THREE.Mesh | null)[] = [null, null, null, null, null]
+    const trimMeshes: THREE.Mesh[] = []
     scene.traverse((obj) => {
       if (obj.name === 'Immersive_West_Door_Pivot') westDoorPivotRef.current = obj
       if (!(obj instanceof THREE.Mesh)) return
+
+      const lowerNm = obj.name.toLowerCase()
+      if (lowerNm.includes('baseboard') || lowerNm.includes('skirting') || lowerNm.includes('plinth') || lowerNm.includes('trim')) {
+        trimMeshes.push(obj)
+      }
 
       const wIdx = wallNames.indexOf(obj.name)
       if (wIdx >= 0) {
@@ -496,6 +569,7 @@ export function ImmersiveRoomScene({
       }
     })
     beamMeshesRef.current = bMeshes
+    baseboardMeshesRef.current = trimMeshes
 
     return () => {
       wallMaterials.forEach((m) => m.dispose())
@@ -516,11 +590,17 @@ export function ImmersiveRoomScene({
     const themeInt =
       st.immersiveTheme === 'panorama360'
         ? 3
-        : st.immersiveTheme === 'aurora'
+        : st.immersiveTheme === 'horizon360'
           ? 0
           : st.immersiveTheme === 'calibration'
             ? 1
             : 2
+
+    // Hide dark wall-floor baseboard trims when projecting 360° Head-Tracked Showflat so doors never get sliced by a dark line!
+    const hideTrim = st.immersiveTheme === 'panorama360'
+    for (let i = 0; i < baseboardMeshesRef.current.length; i++) {
+      baseboardMeshesRef.current[i].visible = !hideTrim
+    }
 
     if (st.immersiveRippleId !== lastRippleIdRef.current) {
       lastRippleIdRef.current = st.immersiveRippleId
@@ -656,7 +736,7 @@ export function ImmersiveRoomScene({
           else if (hs.id === 'imm-p5') inScene = sub === 'rig' || sub === 'floor' || (sub === 'scroll' && scrollProgress >= 0.87 && scrollProgress <= 0.92)
           else inScene = sub === 'rig' || (sub === 'scroll' && scrollProgress >= 0.87 && scrollProgress <= 0.92)
         }
-        const isVisible = showHotspots && (freeOrbit || inScene)
+        const isVisible = showHotspots && ((freeOrbit && currentWalkZone === 'B') || (!freeOrbit && inScene))
         const isSelected = selectedHotspotId === hs.id
         const isHovered = hoveredHotspotId === hs.id
         const active = isSelected || isHovered

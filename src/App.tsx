@@ -5,7 +5,7 @@ import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import Lenis from 'lenis'
 import { ExhibitionRoomScene } from './three/ExhibitionRoomScene'
-import { gsapCameraRig } from './three/cameraRig'
+import { gsapCameraRig, sampleCinematicSpline } from './three/cameraRig'
 import { ExhibitionHUD } from './components/ExhibitionHUD'
 import { ExhibitionPreloader } from './components/ExhibitionPreloader'
 import {
@@ -90,21 +90,15 @@ export function App() {
     }
 
     const ctx = gsap.context(() => {
-      const w0 = CAMERA_SCROLL_WAYPOINTS[0]
-      gsapCameraRig.posX = w0.camPos[0]
-      gsapCameraRig.posY = w0.camPos[1]
-      gsapCameraRig.posZ = w0.camPos[2]
-      gsapCameraRig.tgtX = w0.camTarget[0]
-      gsapCameraRig.tgtY = w0.camTarget[1]
-      gsapCameraRig.tgtZ = w0.camTarget[2]
-      gsapCameraRig.fov = w0.fov
+      sampleCinematicSpline(0)
+      const splineProxy = { p: 0 }
 
       const tl = gsap.timeline({
         scrollTrigger: {
           trigger: stageRef.current,
           start: 'top top',
           end: 'bottom bottom',
-          scrub: 1.0,
+          scrub: 1.15,
           onUpdate: (self) => {
             const p = self.progress
             // Find the nearest waypoint to determine activeScene + activeProjectorFocus cleanly
@@ -122,27 +116,13 @@ export function App() {
         },
       })
 
-      // Add every camera waypoint at its exact normalized progress slot (0.0 → 1.0)
-      for (let i = 1; i < CAMERA_SCROLL_WAYPOINTS.length; i++) {
-        const prev = CAMERA_SCROLL_WAYPOINTS[i - 1]
-        const cur = CAMERA_SCROLL_WAYPOINTS[i]
-        const segDur = Math.max(0.01, cur.progress - prev.progress)
-        tl.to(
-          gsapCameraRig,
-          {
-            posX: cur.camPos[0],
-            posY: cur.camPos[1],
-            posZ: cur.camPos[2],
-            tgtX: cur.camTarget[0],
-            tgtY: cur.camTarget[1],
-            tgtZ: cur.camTarget[2],
-            fov: cur.fov,
-            duration: segDur,
-            ease: 'power1.inOut',
-          },
-          prev.progress,
-        )
-      }
+      // Scrub smoothly along the continuous C1 Hermite/Catmull-Rom architectural crane spline (0.0 → 1.0)
+      tl.to(splineProxy, {
+        p: 1,
+        duration: 1,
+        ease: 'none',
+        onUpdate: () => sampleCinematicSpline(splineProxy.p),
+      })
     }, stageRef)
 
     return () => {

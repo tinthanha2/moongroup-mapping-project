@@ -1288,7 +1288,12 @@ function ScrollDrivenCamera({
       const isOverview = activeProjectorFocus === 'all'
       const stdPullZ = isStd ? (isOverview ? 1.3 : 2.1) : 0.0
       const stdPullY = isStd ? (isOverview ? -0.45 : 0.0) : 0.0
-      desiredPos.current.set(src.posX, src.posY + stdPullY, src.posZ + stdPullZ)
+      // Subtle organic Steadicam breathing when stationary (disabled in reduced-motion or active dragging)
+      const tNow = performance.now() * 0.001
+      const allowBreath = !maqDragging.current && !immDragging.current && activeScene !== 4
+      const breathX = allowBreath ? Math.sin(tNow * 0.42) * 0.014 : 0
+      const breathY = allowBreath ? Math.cos(tNow * 0.58) * 0.010 : 0
+      desiredPos.current.set(src.posX + breathX, src.posY + stdPullY + breathY, src.posZ + stdPullZ)
       desiredTgt.current.set(src.tgtX, src.tgtY, src.tgtZ)
     }
 
@@ -1996,8 +2001,9 @@ function SceneGpuWarmup() {
 }
 
 export function ExhibitionRoomScene() {
-  // v=13 Final ArchViz: 3D tower floor ledges/fins/crowns, reflecting pools, lush landscape, ribbed side walls & basalt tile floor!
-  const { scene } = useGLTF(`${import.meta.env.BASE_URL}models/projection_room_4proj.glb?v=13`)
+  // v=14 Final ArchViz: multi-branched scale-model trees, boxwood planters, 3D tower relief, reflecting pools & basalt tile floor!
+  const { scene } = useGLTF(`${import.meta.env.BASE_URL}models/projection_room_4proj.glb?v=14`)
+  const currentWalkZone = useExhibitionStore((s) => s.currentWalkZone)
   const basaltTiles = useMemo(() => createBasaltTileTextures(), [])
   useEffect(() => {
     return () => {
@@ -2998,7 +3004,7 @@ export function ExhibitionRoomScene() {
         const inScene = hs.scenes.includes(activeScene)
         const techRoomEntered = activeScene !== 4 || scrollProgress >= 0.60
         const sensorOverride = (hs.id === 'lidar-left' || hs.id === 'lidar-right') && showSensors && activeScene >= 1
-        const isVisible = showHotspots && (freeOrbit || (inScene && techRoomEntered) || sensorOverride)
+        const isVisible = showHotspots && ((freeOrbit && currentWalkZone === 'A') || (!freeOrbit && inScene && techRoomEntered) || (!freeOrbit && sensorOverride))
 
         // Highlight the exact projector/device the user scrolled into
         const focusedProjId =
@@ -3106,5 +3112,5 @@ export function ExhibitionRoomScene() {
   )
 }
 
-useGLTF.preload(`${import.meta.env.BASE_URL}models/projection_room_4proj.glb?v=13`)
+useGLTF.preload(`${import.meta.env.BASE_URL}models/projection_room_4proj.glb?v=14`)
 useGLTF.preload(`${import.meta.env.BASE_URL}models/immersive_room_5proj.glb?v=5`)
