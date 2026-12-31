@@ -23,6 +23,15 @@ export type WorkstationZoom = 'dual' | 'resolume' | 'madmapper'
 export type SensorTriggerType = 'lidar' | 'touch'
 export type GuideTab = 'overview' | 'setup' | 'specs'
 
+export interface BootCheckpoints {
+  roomAModel: boolean
+  roomBModel: boolean
+  videoReady: boolean
+  art2DReady: boolean
+  pano360Ready: boolean
+  shadersCompiled: boolean
+}
+
 export interface AmenityZoneSpec {
   id: AmenityZoneId
   code: string
@@ -1063,6 +1072,8 @@ export const IMMERSIVE_HOTSPOTS: EquipmentHotspot[] = [
 ]
 
 interface ExhibitionStore {
+  bootCheckpoints: BootCheckpoints
+  sceneReady: boolean
   currentWalkZone: RoomZone
   activeScene: number
   immersiveSubView: ImmersiveSubView
@@ -1105,6 +1116,8 @@ interface ExhibitionStore {
   maquettePulseId: number
   sensorPulseId: number
 
+  markBootCheckpoint: (key: keyof BootCheckpoints) => void
+  setSceneReady: (ready: boolean) => void
   setCurrentWalkZone: (zone: RoomZone) => void
   setImmersiveSubView: (view: ImmersiveSubView) => void
   setImmersiveTheme: (theme: ImmersiveTheme) => void
@@ -1143,6 +1156,15 @@ interface ExhibitionStore {
 }
 
 export const useExhibitionStore = create<ExhibitionStore>((set) => ({
+  bootCheckpoints: {
+    roomAModel: false,
+    roomBModel: false,
+    videoReady: false,
+    art2DReady: false,
+    pano360Ready: false,
+    shadersCompiled: false,
+  },
+  sceneReady: false,
   currentWalkZone: 'A',
   activeScene: 0,
   immersiveSubView: 'scroll',
@@ -1184,6 +1206,20 @@ export const useExhibitionStore = create<ExhibitionStore>((set) => ({
   touchPulseId: 0,
   maquettePulseId: 0,
   sensorPulseId: 0,
+
+  markBootCheckpoint: (key) =>
+    set((state) => {
+      if (state.bootCheckpoints[key]) return state
+      return {
+        bootCheckpoints: {
+          ...state.bootCheckpoints,
+          [key]: true,
+        },
+      }
+    }),
+
+  setSceneReady: (ready) =>
+    set((state) => (state.sceneReady === ready ? state : { sceneReady: ready })),
 
   setCurrentWalkZone: (zone) =>
     set((state) => (state.currentWalkZone === zone ? state : { currentWalkZone: zone })),

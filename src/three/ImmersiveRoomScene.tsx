@@ -308,6 +308,11 @@ export function ImmersiveRoomScene({
   const hoverHotspot = useExhibitionStore((s) => s.hoverHotspot)
   const triggerImmersiveFloorRipple = useExhibitionStore((s) => s.triggerImmersiveFloorRipple)
   const triggerImmersiveWallTouch = useExhibitionStore((s) => s.triggerImmersiveWallTouch)
+  const markBootCheckpoint = useExhibitionStore((s) => s.markBootCheckpoint)
+
+  useEffect(() => {
+    markBootCheckpoint('roomBModel')
+  }, [markBootCheckpoint])
 
   const westDoorPivotRef = useRef<THREE.Object3D | null>(null)
   const beamMeshesRef = useRef<(THREE.Mesh | null)[]>([null, null, null, null, null])
@@ -395,10 +400,12 @@ export function ImmersiveRoomScene({
         })
         floorMat.uniforms.uPanoTex.value = tex
         floorMat.uniforms.uPanoReady.value = 1.0
+        markBootCheckpoint('pano360Ready')
       },
       undefined,
       () => {
-        // Keep clean fallback if asset fails to load
+        // Keep clean fallback if asset fails to load and never block boot
+        markBootCheckpoint('pano360Ready')
       },
     )
     return () => {
@@ -718,3 +725,5 @@ export function ImmersiveRoomScene({
     </group>
   )
 }
+
+useGLTF.preload(`${import.meta.env.BASE_URL}models/immersive_room_5proj.glb?v=5`)

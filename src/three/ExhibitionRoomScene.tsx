@@ -1926,9 +1926,70 @@ function MaquetteAmenityZones() {
   )
 }
 
+function SceneGpuWarmup() {
+  const { gl, scene, camera } = useThree()
+  const boot = useExhibitionStore((s) => s.bootCheckpoints)
+  const sceneReady = useExhibitionStore((s) => s.sceneReady)
+  const markBootCheckpoint = useExhibitionStore((s) => s.markBootCheckpoint)
+  const setSceneReady = useExhibitionStore((s) => s.setSceneReady)
+
+  const compiledRef = useRef(false)
+  const warmupFramesRef = useRef(0)
+  const [fallbackArmed, setFallbackArmed] = useState(false)
+
+  // Hard safety timeout: once Room A GLB is mounted, never keep user behind loader longer than 5.0s
+  useEffect(() => {
+    if (!boot.roomAModel || sceneReady) return
+    const timer = window.setTimeout(() => setFallbackArmed(true), 5000)
+    return () => window.clearTimeout(timer)
+  }, [boot.roomAModel, sceneReady])
+
+  const assetsReady =
+    boot.roomAModel &&
+    ((boot.roomBModel && boot.videoReady && boot.art2DReady && boot.pano360Ready) || fallbackArmed)
+
+  useEffect(() => {
+    if (!assetsReady || compiledRef.current || sceneReady) return
+    let rafId = 0
+    rafId = window.requestAnimationFrame(() => {
+      try {
+        // Pre-compile all WebGL shaders (Room A + Room B + Reflector + Environment) behind the opaque curtain!
+        gl.compile(scene, camera)
+      } catch {
+        // Ignore if WebGL context is busy; frames below will still warm up shaders
+      }
+      compiledRef.current = true
+    })
+    return () => window.cancelAnimationFrame(rafId)
+  }, [assetsReady, gl, scene, camera, sceneReady])
+
+  useFrame(() => {
+    if (sceneReady || !compiledRef.current) return
+    warmupFramesRef.current += 1
+    // Allow 3 real frames to flush GPU texture uploads & PMREM cubemap before lifting the curtain
+    if (warmupFramesRef.current >= 3) {
+      markBootCheckpoint('shadersCompiled')
+      setSceneReady(true)
+    }
+  })
+
+  return null
+}
+
 export function ExhibitionRoomScene() {
   // v=12 adds Pro-AV line-array PA towers & 2-way surround speakers on top of ArchViz maquette & upgraded projectors!
   const { scene } = useGLTF(`${import.meta.env.BASE_URL}models/projection_room_4proj.glb?v=12`)
+  const markBootCheckpoint = useExhibitionStore((s) => s.markBootCheckpoint)
+
+  useEffect(() => {
+    markBootCheckpoint('roomAModel')
+    // Quietly warm up amenity gallery thumbnails in browser cache during initial load
+    AMENITY_ZONES.forEach((z) => {
+      const img = new Image()
+      img.decoding = 'async'
+      img.src = z.imageUrl
+    })
+  }, [markBootCheckpoint])
 
   const activeScene = useExhibitionStore((s) => s.activeScene)
   const activeProjectorFocus = useExhibitionStore((s) => s.activeProjectorFocus)
@@ -2037,9 +2098,15 @@ export function ExhibitionRoomScene() {
       if (useExhibitionStore.getState().wallMode === 'real_video' && vid.paused) {
         vid.play().catch(() => {})
       }
+      markBootCheckpoint('videoReady')
+    }
+    const handleVideoFallback = () => {
+      if (!disposed) markBootCheckpoint('videoReady')
     }
     vid.addEventListener('loadeddata', attachVideoTexture)
     vid.addEventListener('canplay', attachVideoTexture)
+    vid.addEventListener('error', handleVideoFallback)
+    const videoSafetyTimer = window.setTimeout(handleVideoFallback, 4200)
     vid.load()
     if (vid.readyState >= 2) attachVideoTexture()
 
@@ -2057,13 +2124,17 @@ export function ExhibitionRoomScene() {
         loadedArt = tex
         seamlessWallMat.uniforms.uArt2D.value = tex
         seamlessWallMat.uniforms.uArt2DReady.value = 1.0
+        markBootCheckpoint('art2DReady')
       },
       undefined,
-      () => {},
+      () => {
+        if (!disposed) markBootCheckpoint('art2DReady')
+      },
     )
 
     return () => {
       disposed = true
+      window.clearTimeout(videoSafetyTimer)
       realVideoRef.current = null
       seamlessWallMat.uniforms.uRealVideo.value = placeholderTex
       seamlessWallMat.uniforms.uRealVideoReady.value = 0.0
@@ -2071,13 +2142,14 @@ export function ExhibitionRoomScene() {
       seamlessWallMat.uniforms.uArt2DReady.value = 0.0
       vid.removeEventListener('loadeddata', attachVideoTexture)
       vid.removeEventListener('canplay', attachVideoTexture)
+      vid.removeEventListener('error', handleVideoFallback)
       vid.pause()
       vid.removeAttribute('src')
       vid.load()
       if (videoTex) videoTex.dispose()
       if (loadedArt) loadedArt.dispose()
     }
-  }, [placeholderTex, seamlessWallMat])
+  }, [placeholderTex, seamlessWallMat, markBootCheckpoint])
 
   const maquetteShaderMat = useMemo(
     () =>
@@ -2181,18 +2253,6 @@ export function ExhibitionRoomScene() {
   const floorRingRef = useRef<THREE.Mesh>(null)
   const shadowZoneRef = useRef<THREE.Mesh>(null)
   const throwBlendRef = useRef(0)
-  const [roomBReady, setRoomBReady] = useState(false)
-
-  // Defer Room B GLB decode until after initial paint (improves initial LCP/INP) or immediately on demand
-  useEffect(() => {
-    if (roomBReady) return
-    if (activeScene >= 4 || scrollProgress >= 0.52 || freeOrbit) {
-      setRoomBReady(true)
-      return
-    }
-    const timer = window.setTimeout(() => setRoomBReady(true), 1200)
-    return () => window.clearTimeout(timer)
-  }, [activeScene, scrollProgress, freeOrbit, roomBReady])
 
   const wallProjRigRef = useRef<
     {
@@ -3003,12 +3063,12 @@ export function ExhibitionRoomScene() {
         )
       })}
 
-      {/* Physically Connected Room B (Immersive 5-Projector Room) right beyond the Smoked-Oak Corridor! */}
-      {roomBReady && (
-        <Suspense fallback={null}>
-          <ImmersiveRoomScene walkerFloorRef={roomBWalkerRef} />
-        </Suspense>
-      )}
+      {/* Physically Connected Room B (Immersive 360° 5-Projector Room) pre-mounted behind the loading curtain for zero mid-scroll stutter! */}
+      <Suspense fallback={null}>
+        <ImmersiveRoomScene walkerFloorRef={roomBWalkerRef} />
+      </Suspense>
+
+      <SceneGpuWarmup />
 
       <ScrollDrivenCamera
         roomBWalkerRef={roomBWalkerRef}
@@ -3019,3 +3079,4 @@ export function ExhibitionRoomScene() {
 }
 
 useGLTF.preload(`${import.meta.env.BASE_URL}models/projection_room_4proj.glb?v=12`)
+useGLTF.preload(`${import.meta.env.BASE_URL}models/immersive_room_5proj.glb?v=5`)

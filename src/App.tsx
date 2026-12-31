@@ -7,6 +7,7 @@ import Lenis from 'lenis'
 import { ExhibitionRoomScene } from './three/ExhibitionRoomScene'
 import { gsapCameraRig } from './three/cameraRig'
 import { ExhibitionHUD } from './components/ExhibitionHUD'
+import { ExhibitionPreloader } from './components/ExhibitionPreloader'
 import {
   CAMERA_SCROLL_WAYPOINTS,
   SCENE_CHAPTERS,
@@ -44,40 +45,29 @@ class SceneErrorBoundary extends Component<
   }
 }
 
-function ExhibitionLoader() {
-  return (
-    <div
-      role="status"
-      aria-live="polite"
-      className="flex h-full w-full flex-col items-center justify-center gap-3 bg-canvas"
-    >
-      <div
-        aria-hidden="true"
-        className="h-8 w-8 animate-spin rounded-full border-2 border-border-subtle border-t-accent-primary"
-      />
-      <p className="font-mono-tech text-xs tracking-[0.18em] text-ink-secondary uppercase">
-        Đang tải không gian triển lãm 3D...
-      </p>
-    </div>
-  )
-}
-
 export function App() {
   const stageRef = useRef<HTMLDivElement>(null)
   const lenisRef = useRef<Lenis | null>(null)
   const setScrollScene = useExhibitionStore((s) => s.setScrollScene)
   const setFreeOrbit = useExhibitionStore((s) => s.setFreeOrbit)
   const freeOrbit = useExhibitionStore((s) => s.freeOrbit)
+  const sceneReady = useExhibitionStore((s) => s.sceneReady)
 
-  // Pause Lenis scroll completely while walking freely in 3D so wheel/arrow keys never fight walkthrough!
+  // Pause Lenis & lock body scroll while preloading/compiling shaders OR while walking freely in 3D!
   useEffect(() => {
-    if (!lenisRef.current) return
-    if (freeOrbit) {
-      lenisRef.current.stop()
-    } else {
-      lenisRef.current.start()
+    const lockScroll = !sceneReady || freeOrbit
+    if (lenisRef.current) {
+      if (lockScroll) {
+        lenisRef.current.stop()
+      } else {
+        lenisRef.current.start()
+      }
     }
-  }, [freeOrbit])
+    document.body.style.overflowY = !sceneReady ? 'hidden' : ''
+    return () => {
+      document.body.style.overflowY = ''
+    }
+  }, [freeOrbit, sceneReady])
 
   useEffect(() => {
     const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -90,6 +80,9 @@ export function App() {
         smoothWheel: true,
       })
       lenisRef.current = lenis
+      if (!useExhibitionStore.getState().sceneReady || useExhibitionStore.getState().freeOrbit) {
+        lenis.stop()
+      }
       lenis.on('scroll', ScrollTrigger.update)
       rafTick = (time: number) => lenis.raf(time * 1000)
       gsap.ticker.add(rafTick)
@@ -186,31 +179,40 @@ export function App() {
 
   return (
     <div className="relative w-full bg-canvas">
+      {/* FULL-SCREEN ARCHITECTURAL PRELOADER & GPU SHADER WARM-UP CURTAIN */}
+      <ExhibitionPreloader />
+
       {/* FIXED FULL-SCREEN COHERENT 3D EXHIBITION ENVIRONMENT */}
       <div className="fixed inset-0 z-10 h-dvh w-screen">
         <SceneErrorBoundary>
-          <Suspense fallback={<ExhibitionLoader />}>
-            <Canvas
-              dpr={[1, 1.5]}
-              camera={{ position: [0.0, 2.58, 8.55], fov: 50, near: 0.08, far: 85 }}
-              gl={{
-                antialias: true,
-                powerPreference: 'high-performance',
-                toneMapping: THREE.ACESFilmicToneMapping,
-                toneMappingExposure: 1.15,
-              }}
-            >
+          <Canvas
+            dpr={[1, 1.5]}
+            camera={{ position: [0.0, 2.58, 8.55], fov: 50, near: 0.08, far: 85 }}
+            gl={{
+              antialias: true,
+              powerPreference: 'high-performance',
+              toneMapping: THREE.ACESFilmicToneMapping,
+              toneMappingExposure: 1.15,
+            }}
+          >
+            <Suspense fallback={null}>
               <ExhibitionRoomScene />
-            </Canvas>
-          </Suspense>
+            </Suspense>
+          </Canvas>
         </SceneErrorBoundary>
       </div>
 
-      {/* MUSEUM-GRADE ARCHITECTURAL FLOATING UI */}
-      <ExhibitionHUD
-        onJumpToScene={handleJumpToScene}
-        onJumpToProgress={handleJumpToProgress}
-      />
+      {/* MUSEUM-GRADE ARCHITECTURAL FLOATING UI (reveals smoothly once GPU warm-up completes) */}
+      <div
+        className={`transition-opacity duration-500 ${
+          sceneReady ? 'opacity-100' : 'pointer-events-none opacity-0'
+        }`}
+      >
+        <ExhibitionHUD
+          onJumpToScene={handleJumpToScene}
+          onJumpToProgress={handleJumpToProgress}
+        />
+      </div>
 
       {/* CONTINUOUS GSAP SCROLLTRIGGER RUNWAY (1100vh for Room A 01→05 + Room B Immersive 06 + Full-Circle Closing Finale 07!) */}
       <div
