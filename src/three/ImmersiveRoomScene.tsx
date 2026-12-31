@@ -773,20 +773,20 @@ export function ImmersiveRoomScene({
   }
 
   const handleClick = (e: ThreeEvent<MouseEvent>) => {
-    // Only trigger wall/floor ripple on a clean click (< 7px move), NEVER when dragging 360° around Room B!
+    // Allow slight hand jitter (< 14px) so clicking any wall/floor cycles 360° rooms reliably without firing during drags!
     if (pointerDownPosRef.current) {
       const moved = Math.hypot(
         e.clientX - pointerDownPosRef.current.x,
         e.clientY - pointerDownPosRef.current.y,
       )
-      if (moved >= 7) return
+      if (moved >= 14) return
     }
     const name = e.object.name
     const isPanoMode = useExhibitionStore.getState().immersiveTheme === 'panorama360'
-    if (name === 'Floor_Interactive_5' && e.uv) {
+    if (name === 'Floor_Interactive_5') {
       e.stopPropagation()
-      const nx = e.uv.x * 2.0 - 1.0
-      const ny = e.uv.y * 2.0 - 1.0
+      const nx = e.uv ? e.uv.x * 2.0 - 1.0 : 0.0
+      const ny = e.uv ? e.uv.y * 2.0 - 1.0 : 0.0
       if (isPanoMode) {
         triggerImmersiveFloorRipple(nx, ny)
         cycleImmersivePano()
@@ -797,7 +797,7 @@ export function ImmersiveRoomScene({
           `ToF Sàn Immersive 360° → Tạo sóng tương tác tại (${(nx * 4).toFixed(1)}m, ${(ny * 4).toFixed(1)}m)`,
         )
       }
-    } else if ((name.startsWith('Wall_') || name.startsWith('Baseboard_')) && e.uv) {
+    } else if (name.startsWith('Wall_') || name.startsWith('Baseboard_')) {
       e.stopPropagation()
       const labels: Record<string, string> = {
         Wall_1_North: 'Tường Bắc B-P1',
@@ -806,8 +806,12 @@ export function ImmersiveRoomScene({
         Wall_4_West: 'Tường Tây B-P4',
         Wall_4_West_DoorPanel: 'Cửa Âm Tường Tây B-P4',
       }
-      triggerImmersiveWallTouch(e.uv.x, e.uv.y, labels[name] ?? 'Tường Immersive 360°')
-      if (isPanoMode) cycleImmersivePano()
+      if (isPanoMode) {
+        triggerImmersiveWallTouch(e.uv?.x ?? 0.5, e.uv?.y ?? 0.5, labels[name] ?? 'Tường Immersive 360°')
+        cycleImmersivePano()
+      } else {
+        triggerImmersiveWallTouch(e.uv?.x ?? 0.5, e.uv?.y ?? 0.5, labels[name] ?? 'Tường Immersive 360°')
+      }
     }
   }
 

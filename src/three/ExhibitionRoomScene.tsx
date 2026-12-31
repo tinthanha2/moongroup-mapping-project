@@ -2853,11 +2853,12 @@ export function ExhibitionRoomScene() {
         nm.startsWith('Maquette_Tower_') ||
         nm === 'Maquette_UrbanContext' ||
         nm === 'Floor_Interactive_5' ||
-        nm.startsWith('Wall_')
+        nm.startsWith('Wall_') ||
+        nm.startsWith('Baseboard_')
       ) {
-        if (nm === 'Floor_Interactive_5' && hit.uv) {
-          const nx = hit.uv.x * 2.0 - 1.0
-          const ny = hit.uv.y * 2.0 - 1.0
+        if (nm === 'Floor_Interactive_5') {
+          const nx = hit.uv ? hit.uv.x * 2.0 - 1.0 : 0.0
+          const ny = hit.uv ? hit.uv.y * 2.0 - 1.0 : 0.0
           const stImm = useExhibitionStore.getState()
           if (stImm.immersiveTheme === 'panorama360') {
             stImm.triggerImmersiveFloorRipple(nx, ny)
@@ -2871,9 +2872,9 @@ export function ExhibitionRoomScene() {
           }
           return
         }
-        if ((nm.startsWith('Wall_') || nm.startsWith('Baseboard_')) && hit.uv) {
+        if (nm.startsWith('Wall_') || nm.startsWith('Baseboard_')) {
           const stImm = useExhibitionStore.getState()
-          stImm.triggerImmersiveWallTouch(hit.uv.x, hit.uv.y, 'Tường Immersive 360°')
+          stImm.triggerImmersiveWallTouch(hit.uv?.x ?? 0.5, hit.uv?.y ?? 0.5, 'Tường Immersive 360°')
           if (stImm.immersiveTheme === 'panorama360') stImm.cycleImmersivePano()
           return
         }

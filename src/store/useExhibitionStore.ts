@@ -26,7 +26,7 @@ export const IMMERSIVE_PANO_SCENES: ImmersivePanoSceneSpec[] = [
     code: 'Góc 2',
     label: 'Góc 2 · Phòng tắm',
     url: `${import.meta.env.BASE_URL}media/immersive_pin_2.jpg?v=2`,
-    yawOffset: -1.10,
+    yawOffset: 0.55,
   },
   {
     index: 2,
