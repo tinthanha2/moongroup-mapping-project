@@ -101,17 +101,23 @@ export function App() {
           scrub: 1.15,
           onUpdate: (self) => {
             const p = self.progress
-            // Find the nearest waypoint to determine activeScene + activeProjectorFocus cleanly
-            let nearest = CAMERA_SCROLL_WAYPOINTS[0]
-            let bestDist = Math.abs(p - nearest.progress)
-            for (let i = 1; i < CAMERA_SCROLL_WAYPOINTS.length; i++) {
-              const d = Math.abs(p - CAMERA_SCROLL_WAYPOINTS[i].progress)
-              if (d < bestDist) {
-                bestDist = d
-                nearest = CAMERA_SCROLL_WAYPOINTS[i]
-              }
+            // Arrival-aligned chapter thresholds so titles & controls reveal ONLY once the camera actually enters each space!
+            let sceneId = 0
+            if (p >= 0.945) sceneId = 6
+            else if (p >= 0.795) sceneId = 5
+            else if (p >= 0.595) sceneId = 4
+            else if (p >= 0.478) sceneId = 3
+            else if (p >= 0.365) sceneId = 2
+            else if (p >= 0.068) sceneId = 1
+
+            let projFocus: (typeof CAMERA_SCROLL_WAYPOINTS)[number]['projFocus'] = 'all'
+            if (sceneId === 1) {
+              if (p >= 0.288) projFocus = 'p4'
+              else if (p >= 0.233) projFocus = 'p3'
+              else if (p >= 0.178) projFocus = 'p2'
+              else if (p >= 0.122) projFocus = 'p1'
             }
-            setScrollScene(p, nearest.sceneId, nearest.projFocus)
+            setScrollScene(p, sceneId, projFocus)
           },
         },
       })

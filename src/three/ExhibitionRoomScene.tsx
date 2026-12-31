@@ -36,7 +36,7 @@ import {
 import { resetWalkInput, walkInputState } from './walkInput'
 
 const WORKSTATION_VIEWS = {
-  dual: { pos: [10.65, 1.42, -0.45], tgt: [13.03, 1.08, -0.45], fov: 48 },
+  dual: { pos: [10.48, 1.40, -0.45], tgt: [13.03, 1.08, -0.45], fov: 48 },
   resolume: { pos: [12.06, 1.14, -0.89], tgt: [13.03, 1.12, -0.89], fov: 34 },
   madmapper: { pos: [12.06, 1.14, -0.01], tgt: [13.03, 1.12, -0.01], fov: 34 },
 } as const
@@ -595,9 +595,9 @@ const FLOOR_BOX_COLLIDERS: BoxCollider2D[] = [
 const FLOOR_CIRCLE_COLLIDERS: CircleCollider2D[] = [
   // GL Touch Kiosk beside left wall
   { x: -7.05, z: 5.55, r: 0.56 },
-  // Two front botanical indoor tree planters
-  { x: -7.62, z: 3.35, r: 0.52 },
-  { x: 7.62, z: 3.35, r: 0.52 },
+  // Two rear botanical indoor tree planters flanking the 3-tier VIP seating
+  { x: -7.78, z: 6.95, r: 0.52 },
+  { x: 7.78, z: 6.95, r: 0.52 },
 ]
 
 const FLOOR_SEGMENT_COLLIDERS: SegmentCollider2D[] = [
@@ -1983,9 +1983,100 @@ function SceneGpuWarmup() {
   return null
 }
 
+const DUST_VERT = /* glsl */ `
+  attribute float aPhase;
+  attribute float aSize;
+  uniform float uTime;
+  varying float vAlpha;
+  void main() {
+    vec3 p = position;
+    p.x += sin(uTime * 0.22 + aPhase * 6.2831) * 0.28;
+    p.y += cos(uTime * 0.18 + aPhase * 11.4) * 0.18;
+    p.z += sin(uTime * 0.15 + aPhase * 8.9) * 0.22;
+    vAlpha = 0.45 + 0.55 * sin(uTime * 1.1 + aPhase * 19.0);
+    vec4 mvPos = modelViewMatrix * vec4(p, 1.0);
+    gl_PointSize = aSize * (18.0 / max(1.5, -mvPos.z));
+    gl_Position = projectionMatrix * mvPos;
+  }
+`
+
+const DUST_FRAG = /* glsl */ `
+  uniform float uOpacity;
+  varying float vAlpha;
+  void main() {
+    float d = length(gl_PointCoord - vec2(0.5));
+    if (d > 0.5) discard;
+    float soft = exp(-d * d * 14.0);
+    vec3 col = mix(vec3(0.62, 0.86, 1.0), vec3(0.96, 0.82, 0.56), vAlpha);
+    gl_FragColor = vec4(col, soft * vAlpha * uOpacity);
+  }
+`
+
+function AtmosphericLightDust() {
+  const material = useMemo(
+    () =>
+      new THREE.ShaderMaterial({
+        vertexShader: DUST_VERT,
+        fragmentShader: DUST_FRAG,
+        uniforms: {
+          uTime: { value: 0 },
+          uOpacity: { value: 0.18 },
+        },
+        transparent: true,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending,
+      }),
+    [],
+  )
+
+  const geometry = useMemo(() => {
+    const count = 150
+    const positions = new Float32Array(count * 3)
+    const phases = new Float32Array(count)
+    const sizes = new Float32Array(count)
+    for (let i = 0; i < count; i++) {
+      // Deterministic golden-ratio low-discrepancy distribution inside the cinema beam hall
+      const u1 = ((i * 0.6180339887) % 1)
+      const u2 = ((i * 0.3819660113 + 0.17) % 1)
+      const u3 = ((i * 0.7548776662 + 0.31) % 1)
+      positions[i * 3] = (u1 - 0.5) * 12.6
+      positions[i * 3 + 1] = 1.05 + u2 * 3.25
+      positions[i * 3 + 2] = -3.1 + u3 * 7.8
+      phases[i] = u3
+      sizes[i] = 1.15 + (i % 4) * 0.45
+    }
+    const geo = new THREE.BufferGeometry()
+    geo.setAttribute('position', new THREE.BufferAttribute(positions, 3))
+    geo.setAttribute('aPhase', new THREE.BufferAttribute(phases, 1))
+    geo.setAttribute('aSize', new THREE.BufferAttribute(sizes, 1))
+    return geo
+  }, [])
+
+  useEffect(() => {
+    return () => {
+      geometry.dispose()
+      material.dispose()
+    }
+  }, [geometry, material])
+
+  useFrame((state, delta) => {
+    const st = useExhibitionStore.getState()
+    const visibleHall = st.activeScene !== 4 && st.activeScene !== 5
+    const targetOp = !visibleHall ? 0.0 : st.activeScene === 1 || st.activeScene === 2 ? 0.34 : 0.18
+    material.uniforms.uTime.value = state.clock.elapsedTime
+    material.uniforms.uOpacity.value = THREE.MathUtils.lerp(
+      material.uniforms.uOpacity.value,
+      targetOp,
+      Math.min(delta * 4.0, 1),
+    )
+  })
+
+  return <points geometry={geometry} material={material} renderOrder={8} raycast={() => {}} />
+}
+
 export function ExhibitionRoomScene() {
-  // v=17: Compact instant-entry Control Room directly behind Right-Wall door (ZERO long corridor!) + wall-to-wall 180° screen!
-  const { scene } = useGLTF(`${import.meta.env.BASE_URL}models/projection_room_4proj.glb?v=17`)
+  // v=18: Dark acoustic Control Room (walnut slats + bias LED), South-hinged door (0 occlusion), clear GL sightlines!
+  const { scene } = useGLTF(`${import.meta.env.BASE_URL}models/projection_room_4proj.glb?v=18`)
   const currentWalkZone = useExhibitionStore((s) => s.currentWalkZone)
   const basaltTiles = useMemo(() => createBasaltTileTextures(), [])
   useEffect(() => {
@@ -2268,6 +2359,15 @@ export function ExhibitionRoomScene() {
   const floorRingRef = useRef<THREE.Mesh>(null)
   const shadowZoneRef = useRef<THREE.Mesh>(null)
   const throwBlendRef = useRef(0)
+
+  // Dynamic Cinema Lighting Choreography refs (auto-dim house lights during 02 Laser Beams & 03 Maquette Mapping!)
+  const hemiLightRef = useRef<THREE.HemisphereLight>(null)
+  const dirKeyRef = useRef<THREE.DirectionalLight>(null)
+  const dirWarmRef = useRef<THREE.DirectionalLight>(null)
+  const leftCoveRef = useRef<THREE.PointLight>(null)
+  const rightCoveRef = useRef<THREE.PointLight>(null)
+  const seatingLightRef = useRef<THREE.PointLight>(null)
+  const cinemaDimRef = useRef(1.0)
 
   const wallProjRigRef = useRef<
     {
@@ -2608,7 +2708,7 @@ export function ExhibitionRoomScene() {
         if (store.activeScene === 3 && store.interactiveCamAngle === 'gallery_seating') sceneBeamWeight = 0.0
       }
 
-      const baseOp = i >= 4 ? 0.16 : 0.24
+      const baseOp = i >= 4 ? 0.24 : 0.26
       bm.uniforms.uOpacity.value = THREE.MathUtils.lerp(
         bm.uniforms.uOpacity.value,
         store.showBeams && isOn ? baseOp * sceneBeamWeight : 0.0,
@@ -2616,7 +2716,7 @@ export function ExhibitionRoomScene() {
       )
       // Delicate short sapphire optical puff right at every powered-on projector lens (never obscures the 180° screen!)
       const allowMist = isOn && !(store.activeScene === 4 && !store.freeOrbit) && store.activeScene !== 5
-      const targetMist = allowMist ? (store.showBeams ? 0.14 : i >= 4 ? 0.22 : 0.28) : 0.0
+      const targetMist = allowMist ? (store.showBeams ? 0.16 : i >= 4 ? 0.24 : 0.26) : 0.0
       bm.uniforms.uAmbientMist.value = THREE.MathUtils.lerp(bm.uniforms.uAmbientMist.value, targetMist, lerp)
       const bMesh = allBeamMeshesRef.current[i]
       if (bMesh) bMesh.visible = bm.uniforms.uOpacity.value > 0.004 || bm.uniforms.uAmbientMist.value > 0.004
@@ -2625,6 +2725,28 @@ export function ExhibitionRoomScene() {
         lm.emissiveIntensity = THREE.MathUtils.lerp(lm.emissiveIntensity, isOn ? 5.2 : 0.1, lerp)
       }
     }
+
+    // Dynamic Cinema House-Light Choreography ("Dim the House Lights" when entering 02 Beams & 03 Maquette!)
+    const targetCinemaDim = store.freeOrbit
+      ? 0.92
+      : store.activeScene === 2
+        ? 0.30
+        : store.activeScene === 1
+          ? 0.42
+          : store.activeScene === 3
+            ? 0.48
+            : store.activeScene === 4
+              ? 0.24
+              : 1.0
+    cinemaDimRef.current = THREE.MathUtils.lerp(cinemaDimRef.current, targetCinemaDim, Math.min(delta * 3.5, 1))
+    const cd = cinemaDimRef.current
+    const lightMul = store.studioLight ? 1.0 : 0.48
+    if (hemiLightRef.current) hemiLightRef.current.intensity = 0.88 * lightMul * (0.38 + 0.62 * cd)
+    if (dirKeyRef.current) dirKeyRef.current.intensity = 1.15 * lightMul * (0.30 + 0.70 * cd)
+    if (dirWarmRef.current) dirWarmRef.current.intensity = 0.95 * lightMul * (0.28 + 0.72 * cd)
+    if (leftCoveRef.current) leftCoveRef.current.intensity = 42 * lightMul * (0.32 + 0.68 * cd)
+    if (rightCoveRef.current) rightCoveRef.current.intensity = 42 * lightMul * (0.32 + 0.68 * cd)
+    if (seatingLightRef.current) seatingLightRef.current.intensity = 22 * lightMul * (0.35 + 0.65 * cd)
 
     scanPlaneMat.uniforms.uTime.value = t
     scanPlaneMat.uniforms.uOpacity.value = THREE.MathUtils.lerp(
@@ -2646,36 +2768,39 @@ export function ExhibitionRoomScene() {
     )
     ceilingLedMat.uniforms.uPulseAge.value = touchAge
 
-    // 1. Instant-Entry Right-Wall Control Room Door Swing (pivot at [8.56, 0, -0.11], center [8.56, 0, +0.50], swings outward +1.46 rad directly into Compact Control Room!)
+    // 1. South-Hinged Right-Wall Control Door Swing (pivot at [8.56, 0, +1.11], swings -1.48 rad flush against South wall -> ZERO camera occlusion!)
     const doorPivot = techDoorPivotRef.current
     if (doorPivot) {
       let targetDoorAngle = 0.0
       const dist = Math.hypot(state.camera.position.x - 8.56, state.camera.position.z - 0.50)
       if (store.freeOrbit) {
-        if (dist < 3.4) targetDoorAngle = 1.46
+        if (dist < 3.4) targetDoorAngle = -1.48
       } else {
         const p = store.scrollProgress
-        if ((p >= 0.54 && p <= 0.72) || dist < 3.6) {
-          targetDoorAngle = 1.46
+        if ((p >= 0.54 && p <= 0.725) || dist < 3.6) {
+          targetDoorAngle = -1.48
         }
       }
       doorPivot.rotation.y = THREE.MathUtils.lerp(
         doorPivot.rotation.y,
         targetDoorAngle,
-        1 - Math.exp(-delta * 5.2),
+        1 - Math.exp(-delta * 5.8),
       )
     }
 
-    // 2. Portal A -> Corridor -> Room B Walnut Double Doors (opens automatically entering Room B, returning to Finale 07, and walking!)
+    // 2. Portal A -> Corridor -> Room B Walnut Double Doors (smooth phase window — zero mid-approach re-closing glitch!)
     if (portalDoorLRef.current && portalDoorRRef.current) {
       let portalOpen = 0.0
       const distAB = Math.hypot(state.camera.position.x - 8.45, state.camera.position.z - 5.40)
       if (store.freeOrbit) {
         if (distAB < 3.6) portalOpen = 1.0
-      } else if (store.immersiveSubView === 'scroll' && distAB < 4.4) {
-        portalOpen = 1.0
+      } else if (store.immersiveSubView === 'scroll') {
+        const p = store.scrollProgress
+        if ((p >= 0.742 && p <= 0.840) || (p >= 0.908 && p <= 0.978)) {
+          portalOpen = 1.0
+        }
       }
-      const dDamp = 1 - Math.exp(-delta * 5.0)
+      const dDamp = 1 - Math.exp(-delta * 5.2)
       portalDoorLRef.current.rotation.y = THREE.MathUtils.lerp(
         portalDoorLRef.current.rotation.y,
         -1.46 * portalOpen,
@@ -2899,30 +3024,30 @@ export function ExhibitionRoomScene() {
         />
       </Environment>
 
-      {/* ArchViz Cinema Lighting: Moody Warm-Gold Perimeter Wall Washers vs Cool Sapphire 180° Screen Spill */}
-      <hemisphereLight args={['#c8ddff', '#1c1a18', studioLight ? 0.88 : 0.42]} />
-      <directionalLight position={[1.5, 7.2, 6.2]} intensity={studioLight ? 1.15 : 0.65} color="#eef4ff" />
-      <directionalLight position={[-5.5, 5.2, 4.0]} intensity={studioLight ? 0.95 : 0.45} color="#ffdfb0" />
+      {/* ArchViz Cinema Lighting with Smooth Scroll-Choreographed Auto-Dimming */}
+      <hemisphereLight ref={hemiLightRef} args={['#c8ddff', '#1c1a18', studioLight ? 0.88 : 0.42]} />
+      <directionalLight ref={dirKeyRef} position={[1.5, 7.2, 6.2]} intensity={studioLight ? 1.15 : 0.65} color="#eef4ff" />
+      <directionalLight ref={dirWarmRef} position={[-5.5, 5.2, 4.0]} intensity={studioLight ? 0.95 : 0.45} color="#ffdfb0" />
       {/* Warm architectural wall-washer coves grazing Left & Right ribbed side walls */}
-      <pointLight position={[-7.65, 3.25, -1.65]} intensity={studioLight ? 44 : 26} distance={15.0} color="#ffd394" />
-      <pointLight position={[7.65, 3.25, -1.65]} intensity={studioLight ? 44 : 26} distance={15.0} color="#ffd394" />
-      {/* Cool sapphire screen bounce onto honed basalt tile floor */}
-      <pointLight position={[0.0, 2.25, -2.1]} intensity={studioLight ? 24 : 16} distance={13.5} color="#76beff" />
+      <pointLight ref={leftCoveRef} position={[-7.65, 3.25, -1.65]} intensity={studioLight ? 42 : 24} distance={15.0} color="#ffd394" />
+      <pointLight ref={rightCoveRef} position={[7.65, 3.25, -1.65]} intensity={studioLight ? 42 : 24} distance={15.0} color="#ffd394" />
+      {/* Cool sapphire screen bounce onto honed basalt tile floor (softened to eliminate raw floor blob!) */}
+      <pointLight position={[0.0, 2.55, -2.4]} intensity={studioLight ? 14 : 10} distance={12.0} color="#76beff" />
       {/* Warm golden halo floor-bounce right beneath the floating maquette pedestal */}
-      <pointLight position={[0.0, 0.30, 1.45]} intensity={activeAmenityId ? 4 : studioLight ? 14 : 9} distance={6.2} color="#ffcf82" />
+      <pointLight position={[0.0, 0.32, 1.45]} intensity={activeAmenityId ? 4 : studioLight ? 12 : 8} distance={5.8} color="#ffcf82" />
       {/* Dedicated warm lighting for Luxury Tiered Seating, Wood Entrance Door & GL Gallery Kiosk */}
-      <pointLight position={[0.0, 4.1, 8.2]} intensity={studioLight ? 22 : 11} distance={14} color="#ffe0b5" />
-      <pointLight position={[6.5, 2.7, 5.4]} intensity={studioLight ? 20 : 11} distance={10} color="#ffdba8" />
-      <pointLight position={[-5.8, 2.6, 6.1]} intensity={studioLight ? 16 : 9} distance={9} color="#d1fae5" />
-      {/* Dedicated crisp studio lighting INSIDE the Compact Instant-Entry Control Room (directly behind Right-Wall door!) */}
-      <pointLight position={[11.2, 3.3, -0.45]} intensity={studioLight ? 28 : 18} distance={10} color="#dceeff" />
-      <pointLight position={[12.4, 2.6, 0.35]} intensity={studioLight ? 16 : 10} distance={8} color="#ffe2ba" />
+      <pointLight ref={seatingLightRef} position={[0.0, 4.1, 8.2]} intensity={studioLight ? 22 : 11} distance={14} color="#ffe0b5" />
+      <pointLight position={[6.5, 2.7, 5.4]} intensity={studioLight ? 16 : 9} distance={9} color="#ffdba8" />
+      <pointLight position={[-5.8, 2.6, 6.1]} intensity={studioLight ? 14 : 8} distance={8} color="#d1fae5" />
+      {/* Moody Dark Mastering Studio Bias Lighting INSIDE Control Room 05 (lets Resolume & MadMapper glow!) */}
+      <pointLight position={[13.35, 1.45, -0.45]} intensity={studioLight ? 9 : 6} distance={5.5} color="#7dd3fc" />
+      <pointLight position={[11.45, 2.85, -0.35]} intensity={studioLight ? 7 : 5} distance={6.5} color="#ffdfb0" />
       {/* Focused warm-ivory museum pin-spot illuminating the miniature architectural maquette & landscape trees */}
       <spotLight
         position={[0, 4.45, 1.45]}
         angle={0.62}
         penumbra={0.65}
-        intensity={activeAmenityId ? 3 : activeProjectors[4] ? (studioLight ? 38 : 28) : 5}
+        intensity={activeAmenityId ? 3 : activeProjectors[4] ? (activeScene === 2 ? 44 : studioLight ? 36 : 26) : 5}
         color="#fff0d4"
         distance={9.5}
       />
@@ -2974,6 +3099,7 @@ export function ExhibitionRoomScene() {
         <meshBasicMaterial color="#fb7185" transparent opacity={0.0} side={THREE.DoubleSide} />
       </mesh>
 
+      <AtmosphericLightDust />
       <MaquetteLightLines />
       <MaquetteAmenityZones />
 
@@ -3091,5 +3217,5 @@ export function ExhibitionRoomScene() {
   )
 }
 
-useGLTF.preload(`${import.meta.env.BASE_URL}models/projection_room_4proj.glb?v=17`)
+useGLTF.preload(`${import.meta.env.BASE_URL}models/projection_room_4proj.glb?v=18`)
 useGLTF.preload(`${import.meta.env.BASE_URL}models/immersive_room_5proj.glb?v=5`)

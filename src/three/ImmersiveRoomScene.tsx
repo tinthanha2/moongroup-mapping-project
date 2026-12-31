@@ -159,14 +159,24 @@ const IMM_WALL_FRAG = /* glsl */ `
       float ring = smoothstep(0.014, 0.0, abs(cd - 0.28)) + smoothstep(0.014, 0.0, abs(cd - 0.14));
       col += vec3(0.95, 0.84, 0.60) * ring * 0.85;
     } else {
-      col = mix(vec3(0.02, 0.09, 0.08), vec3(0.02, 0.04, 0.07), y);
-      float vine1 = sin(theta * 5.0 + y * 5.0 - uTime * 0.8) * 0.5 + 0.5;
-      float vine2 = cos(theta * 9.0 - y * 6.0 + uTime * 0.6) * 0.5 + 0.5;
-      float bloom = pow(vine1 * vine2, 3.0);
-      col += vec3(0.18, 0.86, 0.66) * bloom * 1.15;
-      col += vec3(0.92, 0.74, 0.42) * pow(vine1, 8.0) * smoothstep(0.0, 0.85, 1.0 - y) * 0.55;
-      float floorRise = exp(-pow(y / 0.12, 2.0));
-      col += vec3(0.22, 0.88, 0.66) * floorRise * 0.45;
+      // Rich Bioluminescent Botanical Garden (layered canopy silhouettes + golden-emerald drifting spores + misty edge!)
+      col = mix(vec3(0.015, 0.068, 0.062), vec3(0.012, 0.028, 0.052), smoothstep(0.0, 0.9, y));
+      float vine1 = sin(theta * 5.0 + y * 4.5 - uTime * 0.55) * 0.5 + 0.5;
+      float vine2 = cos(theta * 11.0 - y * 7.5 + uTime * 0.42) * 0.5 + 0.5;
+      float canopy = smoothstep(0.45, 0.0, abs(y - (0.34 + 0.14 * sin(theta * 4.0) + 0.06 * cos(theta * 13.0))));
+      col += vec3(0.14, 0.72, 0.56) * pow(vine1 * vine2, 2.6) * 0.95;
+      col += vec3(0.10, 0.54, 0.44) * canopy * 0.42;
+      // Crisp floating golden & emerald fireflies across all 4 walls
+      vec2 fGrid = vec2(theta * 9.0, y * 6.0 - uTime * 0.18);
+      vec2 fCell = floor(fGrid);
+      vec2 fF = fract(fGrid) - 0.5;
+      float fRnd = hash21(fCell + vec2(4.2, 8.9));
+      vec2 fOff = vec2(hash21(fCell + 3.1) - 0.5, hash21(fCell + 9.4) - 0.5) * 0.56;
+      float fGlow = exp(-length(fF - fOff) * 16.0) * step(0.58, fRnd);
+      vec3 fCol = mix(vec3(0.24, 0.96, 0.74), vec3(0.96, 0.80, 0.46), step(0.76, fRnd));
+      col += fCol * fGlow * (0.65 + 0.35 * sin(uTime * 2.8 + fRnd * 22.0)) * 1.15;
+      float floorRise = exp(-pow(y / 0.11, 2.0));
+      col += vec3(0.20, 0.86, 0.66) * floorRise * 0.42;
     }
 
     float du = abs(vUv.x - uTouchUV.x);

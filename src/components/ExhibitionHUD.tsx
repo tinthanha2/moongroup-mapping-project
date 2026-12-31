@@ -247,6 +247,17 @@ export function ExhibitionHUD({ onJumpToScene, onJumpToProgress }: ExhibitionHUD
   const currentProjectors = isInRoomB ? immersiveProjectors : activeProjectors
   const currentSensorsOn = isInRoomB ? immersiveSensors : showSensors
 
+  // Mid-flight cinema breathing: hide editorial copy while gliding through doorways & corridors so 3D motion takes 100% stage!
+  const inFlightTransition =
+    !freeOrbit &&
+    ((scrollProgress >= 0.538 && scrollProgress <= 0.602) ||
+      (scrollProgress >= 0.696 && scrollProgress <= 0.816) ||
+      (scrollProgress >= 0.908 && scrollProgress <= 0.960))
+
+  // Contextually show the hardware projector dock ONLY on scenes inspecting individual projectors (02, 03, 06)
+  const showHardwareDock =
+    !freeOrbit && !inFlightTransition && (activeScene === 1 || activeScene === 2 || activeScene === 5)
+
   useEffect(() => {
     if (panelBodyRef.current) {
       panelBodyRef.current.scrollTop = 0
@@ -436,17 +447,19 @@ export function ExhibitionHUD({ onJumpToScene, onJumpToProgress }: ExhibitionHUD
         </div>
       </header>
 
-      {/* 2. DISTILLED BORDERLESS EDITORIAL OVERLAY (No AnimatePresence mode="wait" so rapid multi-scene scroll never stalls!) */}
-      {!freeOrbit && !guideOpen && (
+      {/* 2. DISTILLED BORDERLESS EDITORIAL OVERLAY (Fades cleanly mid-flight so doorways & corridors breathe!) */}
+      {!freeOrbit && !guideOpen && !inFlightTransition && (
         <motion.section
           key={editorialKey}
           aria-label={editorialTitle.replace('\n', ' ')}
           initial={{ opacity: 0, x: isRightSide ? 14 : -14 }}
-          animate={{ opacity: 1, x: 0, transition: { duration: 0.24, ease: [0.16, 1, 0.3, 1] } }}
+          animate={{ opacity: 1, x: 0, transition: { duration: 0.28, ease: [0.16, 1, 0.3, 1] } }}
           className={`pointer-events-none fixed z-30 hidden max-w-[468px] lg:flex lg:flex-col ${
+            showHardwareDock ? 'bottom-20' : 'bottom-8'
+          } ${
             isRightSide
-              ? 'editorial-scrim-right right-0 bottom-20 items-end py-8 pr-8 pl-16 text-right'
-              : 'editorial-scrim-left bottom-20 left-0 items-start py-8 pr-16 pl-8 text-left'
+              ? 'editorial-scrim-right right-0 items-end py-8 pr-8 pl-16 text-right'
+              : 'editorial-scrim-left left-0 items-start py-8 pr-16 pl-8 text-left'
           }`}
         >
             {/* Sculptural Display Headline — leads directly with zero eyebrow clutter */}
@@ -529,74 +542,25 @@ export function ExhibitionHUD({ onJumpToScene, onJumpToProgress }: ExhibitionHUD
                 <>
                   <div className={`flex flex-wrap items-center gap-2 ${isRightSide ? 'justify-end' : 'justify-start'}`}>
                     <SegmentedTrack
-                      ariaLabel="Chọn đối tượng điều khiển: Màn chiếu 180 độ hoặc Sa bàn 3D"
+                      ariaLabel="Chọn đối tượng điều khiển: Vách 180 độ hoặc Sa bàn 3D"
                       value={scene2Target}
                       options={[
-                        { id: 'wall', label: 'Màn chiếu 180°' },
+                        { id: 'wall', label: 'Vách 180°' },
                         { id: 'maquette', label: 'Sa bàn 3D' },
                       ]}
                       onChange={(target: Scene2Target) => setScene2Target(target)}
                     />
                     {scene2Target === 'wall' && (
-                      <SegmentedTrack
-                        ariaLabel="So sánh ống kính chiếu gần và chiếu xa"
-                        value={projectorLensType}
-                        options={[
-                          { id: 'short_throw', label: 'Chiếu gần' },
-                          { id: 'standard_throw', label: 'Chiếu xa' },
-                        ]}
-                        onChange={(l: ProjectorLensType) => setProjectorLensType(l)}
-                      />
-                    )}
-                  </div>
-
-                  {scene2Target === 'wall' ? (
-                    <>
-                      <div className={`flex flex-wrap items-center gap-2 ${isRightSide ? 'justify-end' : 'justify-start'}`}>
+                      <>
                         <SegmentedTrack
-                          ariaLabel="Chế độ hiển thị trên màn chiếu 180 độ"
-                          value={
-                            wallMode === 'real_video'
-                              ? 'real_video'
-                              : wallMode === 'art_2d'
-                                ? 'art_2d'
-                                : wallMode === 'calibration'
-                                  ? 'calibration'
-                                  : wallMode === 'edgeblend'
-                                    ? 'edgeblend'
-                                    : 'real_video'
-                          }
+                          ariaLabel="So sánh ống kính chiếu gần và chiếu xa"
+                          value={projectorLensType}
                           options={[
-                            { id: 'real_video', label: 'Video 30s' },
-                            { id: 'art_2d', label: 'Ảnh 2D Art' },
-                            { id: 'calibration', label: 'Test Card' },
-                            { id: 'edgeblend', label: 'Blend' },
+                            { id: 'short_throw', label: 'Chiếu gần' },
+                            { id: 'standard_throw', label: 'Chiếu xa' },
                           ]}
-                          onChange={(m: WallContentMode) => setWallMode(m)}
+                          onChange={(l: ProjectorLensType) => setProjectorLensType(l)}
                         />
-                      </div>
-                      <div className={`flex flex-wrap items-center gap-2 ${isRightSide ? 'justify-end' : 'justify-start'}`}>
-                        <SegmentedTrack
-                          ariaLabel="Cuộn cận cảnh từng máy chiếu P1 đến P4"
-                          value={activeProjectorFocus}
-                          options={[
-                            { id: 'all', label: 'Cả 4' },
-                            { id: 'p1', label: 'P1' },
-                            { id: 'p2', label: 'P2' },
-                            { id: 'p3', label: 'P3' },
-                            { id: 'p4', label: 'P4' },
-                          ]}
-                          onChange={(f: ProjectorFocusTarget) => onJumpToProgress(PROJECTOR_FOCUS_PROGRESS[f])}
-                        />
-                        <button
-                          type="button"
-                          aria-pressed={showFootprints}
-                          onClick={toggleFootprints}
-                          className={ghostBtn(showFootprints)}
-                        >
-                          <Grid2x2 className="h-4 w-4" aria-hidden="true" />
-                          <span>Khung</span>
-                        </button>
                         <button
                           type="button"
                           aria-pressed={edgeBlendActive}
@@ -614,8 +578,42 @@ export function ExhibitionHUD({ onJumpToScene, onJumpToProgress }: ExhibitionHUD
                           )}
                           <span>{edgeBlendActive ? 'Blend Bật' : 'Chưa Blend'}</span>
                         </button>
-                      </div>
-                    </>
+                      </>
+                    )}
+                  </div>
+
+                  {scene2Target === 'wall' ? (
+                    <div className={`flex flex-wrap items-center gap-2 ${isRightSide ? 'justify-end' : 'justify-start'}`}>
+                      <SegmentedTrack
+                        ariaLabel="Cuộn cận cảnh từng máy chiếu P1 đến P4"
+                        value={activeProjectorFocus}
+                        options={[
+                          { id: 'all', label: 'Cả 4' },
+                          { id: 'p1', label: 'P1' },
+                          { id: 'p2', label: 'P2' },
+                          { id: 'p3', label: 'P3' },
+                          { id: 'p4', label: 'P4' },
+                        ]}
+                        onChange={(f: ProjectorFocusTarget) => onJumpToProgress(PROJECTOR_FOCUS_PROGRESS[f])}
+                      />
+                      <button
+                        type="button"
+                        aria-pressed={showFootprints}
+                        onClick={toggleFootprints}
+                        className={ghostBtn(showFootprints)}
+                      >
+                        <Grid2x2 className="h-4 w-4" aria-hidden="true" />
+                        <span>Khung</span>
+                      </button>
+                      <button
+                        type="button"
+                        aria-pressed={wallMode === 'calibration'}
+                        onClick={() => setWallMode(wallMode === 'calibration' ? 'panorama' : 'calibration')}
+                        className={ghostBtn(wallMode === 'calibration')}
+                      >
+                        <span>Test Card</span>
+                      </button>
+                    </div>
                   ) : (
                     <>
                       <div className={`flex flex-wrap items-center gap-2 ${isRightSide ? 'justify-end' : 'justify-start'}`}>
@@ -804,7 +802,7 @@ export function ExhibitionHUD({ onJumpToScene, onJumpToProgress }: ExhibitionHUD
                     />
                     <button
                       type="button"
-                      onClick={() => onJumpToProgress(0.75)}
+                      onClick={() => onJumpToProgress(0.848)}
                       className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-accent-primary px-4 py-2 text-xs font-semibold text-ink-inverse transition-opacity hover:opacity-90 cursor-pointer"
                     >
                       <span>Sang Phòng Immersive 360°</span>
@@ -817,60 +815,62 @@ export function ExhibitionHUD({ onJumpToScene, onJumpToProgress }: ExhibitionHUD
               {activeScene === 5 && (
                 <>
                   <SegmentedTrack
-                    ariaLabel="Chọn góc quan sát bên trong Phòng Immersive 360 độ"
-                    value={immersiveSubView === 'scroll' ? 'cube' : immersiveSubView}
+                    ariaLabel="Chọn kịch bản nội dung phòng Immersive"
+                    value={immersiveTheme}
                     options={[
-                      { id: 'cube', label: 'Khối 360°' },
-                      { id: 'rig', label: '5 Máy UST' },
-                      { id: 'floor', label: 'Sàn ToF' },
+                      { id: 'horizon360', label: 'Chân trời 360°' },
+                      { id: 'panorama360', label: 'Nhà mẫu 360°' },
+                      { id: 'botanical', label: 'Vườn Sáng' },
+                      { id: 'calibration', label: 'Calib' },
                     ]}
-                    onChange={(v: Exclude<ImmersiveSubView, 'scroll'>) => setImmersiveSubView(v)}
+                    onChange={(th: ImmersiveTheme) => setImmersiveTheme(th)}
                   />
                   <div className={`flex flex-wrap items-center gap-2 ${isRightSide ? 'justify-end' : 'justify-start'}`}>
                     <SegmentedTrack
-                      ariaLabel="Chọn kịch bản nội dung phòng Immersive"
-                      value={immersiveTheme}
+                      ariaLabel="Chọn góc quan sát bên trong Phòng Immersive 360 độ"
+                      value={immersiveSubView === 'scroll' ? 'cube' : immersiveSubView}
                       options={[
-                        { id: 'panorama360', label: 'Nhà mẫu 360°' },
-                        { id: 'horizon360', label: 'Chân trời 360°' },
-                        { id: 'botanical', label: 'Vườn Sáng' },
-                        { id: 'calibration', label: 'Calib' },
+                        { id: 'cube', label: 'Khối 360°' },
+                        { id: 'rig', label: '5 Máy UST' },
+                        { id: 'floor', label: 'Sàn ToF' },
                       ]}
-                      onChange={(th: ImmersiveTheme) => setImmersiveTheme(th)}
+                      onChange={(v: Exclude<ImmersiveSubView, 'scroll'>) => setImmersiveSubView(v)}
                     />
-                    <button
-                      type="button"
-                      aria-pressed={immersiveBeams}
-                      onClick={toggleImmersiveBeams}
-                      className={ghostBtn(immersiveBeams)}
-                    >
-                      <span>Tia quang</span>
-                    </button>
                     {immersiveTheme === 'panorama360' ? (
                       <SegmentedTrack
                         ariaLabel="Chọn góc nhìn căn hộ mẫu 360 độ"
                         value={String(immersivePanoIndex)}
                         options={IMMERSIVE_PANO_SCENES.map((p) => ({
                           id: String(p.index),
-                          label: p.label,
+                          label: p.code,
                         }))}
                         onChange={(v) => setImmersivePanoIndex(Number(v) as ImmersivePanoIndex)}
                       />
                     ) : (
-                      <button
-                        type="button"
-                        onClick={() => {
-                          triggerImmersiveFloorRipple(
-                            (Math.random() - 0.5) * 1.1,
-                            (Math.random() - 0.5) * 1.1,
-                            'ToF Sàn Immersive 360° — Bung sóng bước chân tương tác (OSC/TUIO)',
-                          )
-                          triggerImmersiveWallTouch(Math.random(), 0.48, 'Tường 360°')
-                        }}
-                        className={ghostBtn(false)}
-                      >
-                        <span>Thử sóng 360°</span>
-                      </button>
+                      <>
+                        <button
+                          type="button"
+                          aria-pressed={immersiveBeams}
+                          onClick={toggleImmersiveBeams}
+                          className={ghostBtn(immersiveBeams)}
+                        >
+                          <span>Tia quang</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            triggerImmersiveFloorRipple(
+                              (Math.random() - 0.5) * 1.1,
+                              (Math.random() - 0.5) * 1.1,
+                              'ToF Sàn Immersive 360° — Bung sóng bước chân tương tác (OSC/TUIO)',
+                            )
+                            triggerImmersiveWallTouch(Math.random(), 0.48, 'Tường 360°')
+                          }}
+                          className={ghostBtn(false)}
+                        >
+                          <span>Thử sóng 360°</span>
+                        </button>
+                      </>
                     )}
                   </div>
                   <p className="text-xs text-ink-secondary editorial-text-shadow">
@@ -925,15 +925,15 @@ export function ExhibitionHUD({ onJumpToScene, onJumpToProgress }: ExhibitionHUD
           </motion.section>
       )}
 
-      {/* CLOSING FINALE CONTACT FORM (Scene 07 — Reveals once camera emerges into the closing wide view of Room A) */}
+      {/* CLOSING FINALE CONTACT FORM (Scene 07 — Reveals once camera emerges cleanly into the closing wide view of Room A) */}
       <AnimatePresence>
-        {activeScene === 6 && scrollProgress >= 0.955 && !freeOrbit && !guideOpen && (
+        {activeScene === 6 && scrollProgress >= 0.962 && !freeOrbit && !guideOpen && (
           <motion.div
             key="closing-contact-form"
             initial={{ opacity: 0, x: 20 }}
             animate={{ opacity: 1, x: 0, transition: { duration: 0.34, ease: [0.16, 1, 0.3, 1] } }}
             exit={{ opacity: 0, x: 16, transition: { duration: 0.16, ease: 'easeIn' } }}
-            className="pointer-events-none fixed right-4 bottom-20 left-4 z-30 flex justify-center lg:left-auto lg:right-8 lg:justify-end"
+            className="pointer-events-none fixed right-4 bottom-8 left-4 z-30 flex justify-center lg:left-auto lg:right-8 lg:justify-end"
           >
             <ContactConsultationPanel />
           </motion.div>
@@ -1346,51 +1346,77 @@ export function ExhibitionHUD({ onJumpToScene, onJumpToProgress }: ExhibitionHUD
               className="flex flex-col gap-2"
             >
               <div className="flex items-end justify-between gap-4">
-                <div
-                  role="toolbar"
-                  aria-label="Điều khiển bật tắt nguồn từng máy chiếu và cảm biến"
-                  className="pointer-events-auto studio-panel hidden items-center gap-2 rounded-xl p-2 lg:flex"
-                >
-                  <span className="px-2 font-mono-tech text-xs font-semibold text-ink-secondary">
-                    {isInRoomB
-                      ? `Immersive 360° (${immersiveProjectors.filter(Boolean).length}/5)`
-                      : `Panorama 180° (${
-                          activeProjectors.slice(0, 4).filter(Boolean).length +
-                          maquetteFaceProjectors.filter(Boolean).length
-                        }/8)`}
-                  </span>
-                  {isInRoomB ? (
-                    ([1, 2, 3, 4, 5] as const).map((id) => {
-                      const isOn = currentProjectors[id - 1]
-                      const immLabels = ['P1 Bắc', 'P2 Đông', 'P3 Nam', 'P4 Tây', 'P5 Sàn']
-                      return (
-                        <button
-                          key={id}
-                          type="button"
-                          onMouseDown={(e) => e.preventDefault()}
-                          onClick={() => toggleImmersiveProjector(id)}
-                          aria-pressed={isOn}
-                          aria-label={`Phòng Immersive 360° ${immLabels[id - 1]}: đang ${isOn ? 'bật' : 'tắt'}`}
-                          className={`inline-flex min-h-9 min-w-11 items-center justify-center gap-1.5 rounded-lg px-2.5 font-mono-tech text-[11px] font-semibold transition-colors duration-150 cursor-pointer ${
-                            isOn
-                              ? 'bg-ink-primary text-ink-inverse'
-                              : 'bg-transparent text-ink-secondary hover:bg-surface-subtle hover:text-ink-primary'
-                          }`}
-                        >
-                          <span
-                            aria-hidden="true"
-                            className={`h-1.5 w-1.5 rounded-full ${
-                              isOn ? 'bg-accent-sensor' : 'bg-ink-muted'
+                {showHardwareDock ? (
+                  <div
+                    role="toolbar"
+                    aria-label="Điều khiển bật tắt nguồn từng máy chiếu và cảm biến"
+                    className="pointer-events-auto studio-panel hidden items-center gap-1.5 rounded-xl p-1.5 lg:flex"
+                  >
+                    <span className="px-2 font-mono-tech text-xs font-medium text-ink-secondary">
+                      {isInRoomB
+                        ? `Immersive (${immersiveProjectors.filter(Boolean).length}/5)`
+                        : activeScene === 2
+                          ? `Sa bàn (${maquetteFaceProjectors.filter(Boolean).length}/4)`
+                          : `Vách 180° (${activeProjectors.slice(0, 4).filter(Boolean).length}/4)`}
+                    </span>
+                    {isInRoomB ? (
+                      ([1, 2, 3, 4, 5] as const).map((id) => {
+                        const isOn = currentProjectors[id - 1]
+                        const immLabels = ['P1 Bắc', 'P2 Đông', 'P3 Nam', 'P4 Tây', 'P5 Sàn']
+                        return (
+                          <button
+                            key={id}
+                            type="button"
+                            onMouseDown={(e) => e.preventDefault()}
+                            onClick={() => toggleImmersiveProjector(id)}
+                            aria-pressed={isOn}
+                            aria-label={`Phòng Immersive 360° ${immLabels[id - 1]}: đang ${isOn ? 'bật' : 'tắt'}`}
+                            className={`inline-flex min-h-9 min-w-11 items-center justify-center gap-1.5 rounded-lg px-2.5 font-mono-tech text-[11px] font-semibold transition-colors duration-150 cursor-pointer ${
+                              isOn
+                                ? 'bg-surface-hover text-ink-primary ring-1 ring-inset ring-border-strong'
+                                : 'bg-transparent text-ink-muted hover:bg-surface-subtle hover:text-ink-primary'
                             }`}
-                          />
-                          <span>{immLabels[id - 1]}</span>
-                        </button>
-                      )
-                    })
-                  ) : (
-                    <>
-                      <span className="px-1 text-xs font-medium text-ink-muted">Vách</span>
-                      {([1, 2, 3, 4] as const).map((id) => {
+                          >
+                            <span
+                              aria-hidden="true"
+                              className={`h-1.5 w-1.5 rounded-full ${
+                                isOn ? 'bg-accent-sensor' : 'bg-ink-muted/50'
+                              }`}
+                            />
+                            <span>{immLabels[id - 1]}</span>
+                          </button>
+                        )
+                      })
+                    ) : activeScene === 2 ? (
+                      ([0, 1, 2, 3] as const).map((fIdx) => {
+                        const isOn = maquetteFaceProjectors[fIdx]
+                        const faceNames = ['Trước', 'Trái', 'Phải', 'Sau']
+                        return (
+                          <button
+                            key={`maq-${fIdx}`}
+                            type="button"
+                            onMouseDown={(e) => e.preventDefault()}
+                            onClick={() => toggleMaquetteFace(fIdx)}
+                            aria-pressed={isOn}
+                            aria-label={`Sa bàn 3D Mapping — Máy chiếu P${fIdx + 5} (${faceNames[fIdx]}): đang ${isOn ? 'bật' : 'tắt'}`}
+                            className={`inline-flex min-h-9 min-w-11 items-center justify-center gap-1.5 rounded-lg px-2.5 font-mono-tech text-[11px] font-semibold transition-colors duration-150 cursor-pointer ${
+                              isOn
+                                ? 'bg-surface-hover text-ink-primary ring-1 ring-inset ring-accent-primary/45'
+                                : 'bg-transparent text-ink-muted hover:bg-surface-subtle hover:text-ink-primary'
+                            }`}
+                          >
+                            <span
+                              aria-hidden="true"
+                              className={`h-1.5 w-1.5 rounded-full ${
+                                isOn ? 'bg-accent-primary' : 'bg-ink-muted/50'
+                              }`}
+                            />
+                            <span>P{fIdx + 5} · {faceNames[fIdx]}</span>
+                          </button>
+                        )
+                      })
+                    ) : (
+                      ([1, 2, 3, 4] as const).map((id) => {
                         const isOn = activeProjectors[id - 1]
                         return (
                           <button
@@ -1402,81 +1428,54 @@ export function ExhibitionHUD({ onJumpToScene, onJumpToProgress }: ExhibitionHUD
                             aria-label={`Phòng Panorama 180° — Máy chiếu vách P${id}: đang ${isOn ? 'bật' : 'tắt'}`}
                             className={`inline-flex min-h-9 min-w-10 items-center justify-center gap-1.5 rounded-lg px-2.5 font-mono-tech text-[11px] font-semibold transition-colors duration-150 cursor-pointer ${
                               isOn
-                                ? 'bg-ink-primary text-ink-inverse'
-                                : 'bg-transparent text-ink-secondary hover:bg-surface-subtle hover:text-ink-primary'
+                                ? 'bg-surface-hover text-ink-primary ring-1 ring-inset ring-accent-optical/45'
+                                : 'bg-transparent text-ink-muted hover:bg-surface-subtle hover:text-ink-primary'
                             }`}
                           >
                             <span
                               aria-hidden="true"
                               className={`h-1.5 w-1.5 rounded-full ${
-                                isOn ? 'bg-accent-optical' : 'bg-ink-muted'
+                                isOn ? 'bg-accent-optical' : 'bg-ink-muted/50'
                               }`}
                             />
                             <span>P{id}</span>
                           </button>
                         )
-                      })}
-                      <span className="h-5 w-px bg-border-subtle" aria-hidden="true" />
-                      <span className="px-1 text-xs font-medium text-accent-primary">Sa bàn</span>
-                      {([0, 1, 2, 3] as const).map((fIdx) => {
-                        const isOn = maquetteFaceProjectors[fIdx]
-                        const faceNames = ['Trước', 'Trái', 'Phải', 'Sau']
-                        return (
-                          <button
-                            key={`maq-${fIdx}`}
-                            type="button"
-                            onMouseDown={(e) => e.preventDefault()}
-                            onClick={() => toggleMaquetteFace(fIdx)}
-                            aria-pressed={isOn}
-                            aria-label={`Sa bàn 3D Mapping — Máy chiếu P${fIdx + 5} (${faceNames[fIdx]}): đang ${isOn ? 'bật' : 'tắt'}`}
-                            className={`inline-flex min-h-9 min-w-10 items-center justify-center gap-1.5 rounded-lg px-2.5 font-mono-tech text-[11px] font-semibold transition-colors duration-150 cursor-pointer ${
-                              isOn
-                                ? 'bg-ink-primary text-ink-inverse'
-                                : 'bg-transparent text-ink-secondary hover:bg-surface-subtle hover:text-ink-primary'
-                            }`}
-                          >
-                            <span
-                              aria-hidden="true"
-                              className={`h-1.5 w-1.5 rounded-full ${
-                                isOn ? 'bg-accent-primary' : 'bg-ink-muted'
-                              }`}
-                            />
-                            <span>P{fIdx + 5}</span>
-                          </button>
-                        )
-                      })}
-                    </>
-                  )}
+                      })
+                    )}
 
-                  <span className="h-5 w-px bg-border-subtle" aria-hidden="true" />
+                    <span className="h-5 w-px bg-border-subtle" aria-hidden="true" />
 
-                  <button
-                    type="button"
-                    onClick={isInRoomB ? toggleImmersiveSensors : toggleSensors}
-                    aria-pressed={currentSensorsOn}
-                    aria-label={
-                      isInRoomB
-                        ? `Vùng quét ToF và 4 LiDAR Phòng Immersive 360°: đang ${currentSensorsOn ? 'bật' : 'tắt'}`
-                        : `Vùng quét 2 cảm biến vách Phòng Panorama 180°: đang ${currentSensorsOn ? 'bật' : 'tắt'}`
-                    }
-                    className={`inline-flex min-h-10 items-center gap-2 rounded-lg px-3 text-xs font-medium transition-colors duration-150 cursor-pointer ${
-                      currentSensorsOn
-                        ? 'bg-accent-sensor/15 text-accent-sensor font-semibold'
-                        : 'bg-surface-subtle text-ink-secondary hover:bg-surface-hover hover:text-ink-primary'
-                    }`}
-                  >
-                    <Radar className="h-4 w-4" aria-hidden="true" />
-                    <span>{isInRoomB ? 'ToF & LiDAR' : 'Cảm biến'}</span>
-                  </button>
-                </div>
+                    <button
+                      type="button"
+                      onClick={isInRoomB ? toggleImmersiveSensors : toggleSensors}
+                      aria-pressed={currentSensorsOn}
+                      aria-label={
+                        isInRoomB
+                          ? `Vùng quét ToF và 4 LiDAR Phòng Immersive 360°: đang ${currentSensorsOn ? 'bật' : 'tắt'}`
+                          : `Vùng quét 2 cảm biến vách Phòng Panorama 180°: đang ${currentSensorsOn ? 'bật' : 'tắt'}`
+                      }
+                      className={`inline-flex min-h-9 items-center gap-1.5 rounded-lg px-2.5 text-xs font-medium transition-colors duration-150 cursor-pointer ${
+                        currentSensorsOn
+                          ? 'bg-accent-sensor/15 text-accent-sensor font-semibold'
+                          : 'bg-transparent text-ink-secondary hover:bg-surface-subtle hover:text-ink-primary'
+                      }`}
+                    >
+                      <Radar className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>{isInRoomB ? 'ToF & LiDAR' : 'Cảm biến'}</span>
+                    </button>
+                  </div>
+                ) : (
+                  <div aria-hidden="true" />
+                )}
 
-                {!guideOpen && (
+                {!guideOpen && !inFlightTransition && activeScene !== 6 && (
                   <button
                     type="button"
                     onClick={toggleGuideOpen}
                     aria-expanded={false}
                     aria-controls="technical-studio-drawer"
-                    className="pointer-events-auto studio-panel hidden min-h-11 items-center gap-2 rounded-xl px-4 py-2 text-xs font-medium text-ink-primary transition-colors hover:bg-surface-elevated cursor-pointer lg:inline-flex"
+                    className="pointer-events-auto studio-panel hidden min-h-10 items-center gap-2 rounded-xl px-4 py-2 text-xs font-medium text-ink-primary transition-colors hover:bg-surface-elevated cursor-pointer lg:inline-flex"
                   >
                     <BookOpen className="h-4 w-4 text-accent-primary" aria-hidden="true" />
                     <span>Sơ đồ &amp; Set Up</span>

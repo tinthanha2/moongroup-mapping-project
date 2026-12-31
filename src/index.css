@@ -95,22 +95,22 @@
   -webkit-backdrop-filter: blur(14px);
 }
 
-/* Feather-soft neutral Obsidian scrims for frameless editorial typography */
+/* Cinema-grade directional Obsidian scrims for effortless typography contrast over bright 3D scenes */
 .editorial-scrim-left {
   background: radial-gradient(
-    ellipse 96% 84% at 14% 54%,
-    rgba(8, 9, 12, 0.84) 0%,
-    rgba(8, 9, 12, 0.52) 56%,
-    rgba(8, 9, 12, 0) 100%
+    ellipse 98% 88% at 12% 54%,
+    rgba(6, 7, 10, 0.90) 0%,
+    rgba(6, 7, 10, 0.64) 56%,
+    rgba(6, 7, 10, 0) 100%
   );
 }
 
 .editorial-scrim-right {
   background: radial-gradient(
-    ellipse 96% 84% at 86% 54%,
-    rgba(8, 9, 12, 0.84) 0%,
-    rgba(8, 9, 12, 0.52) 56%,
-    rgba(8, 9, 12, 0) 100%
+    ellipse 98% 88% at 88% 54%,
+    rgba(6, 7, 10, 0.90) 0%,
+    rgba(6, 7, 10, 0.64) 56%,
+    rgba(6, 7, 10, 0) 100%
   );
 }
 

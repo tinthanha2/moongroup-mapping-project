@@ -19,7 +19,7 @@ export const IMMERSIVE_PANO_SCENES: ImmersivePanoSceneSpec[] = [
     code: 'Góc 1',
     label: 'Góc 1 · Khách & Ăn',
     url: `${import.meta.env.BASE_URL}media/immersive_pin_1.jpg?v=2`,
-    yawOffset: -0.82,
+    yawOffset: -1.78,
   },
   {
     index: 1,
@@ -170,10 +170,10 @@ export const CAMERA_SCROLL_WAYPOINTS: CameraScrollWaypoint[] = [
     progress: 0.095,
     sceneId: 1,
     projFocus: 'all',
-    // Graceful upward crane glide showcasing all 4 wall laser projectors + beams converging on the 180° screen
-    camPos: [0.0, 2.78, 4.75],
-    camTarget: [0.0, 2.86, -2.35],
-    fov: 60,
+    // Dramatic diagonal architectural crane reveal sweeping across all 4 wall Laser beams & 180° screen!
+    camPos: [3.35, 3.02, 4.85],
+    camTarget: [-0.45, 2.58, -2.65],
+    fov: 56,
   },
   {
     id: 's2-proj-p1',
@@ -181,29 +181,29 @@ export const CAMERA_SCROLL_WAYPOINTS: CameraScrollWaypoint[] = [
     sceneId: 1,
     projFocus: 'p1',
     // Smooth orbital ceiling rail — over-the-shoulder POV behind P1 framing full left wing throw footprint
-    camPos: [-1.25, 4.34, 2.15],
-    camTarget: [-3.45, 2.32, -2.55],
-    fov: 62,
+    camPos: [-1.45, 4.12, 1.55],
+    camTarget: [-3.55, 2.28, -2.55],
+    fov: 60,
   },
   {
     id: 's2-proj-p2',
     progress: 0.205,
     sceneId: 1,
     projFocus: 'p2',
-    // Continuous curved arc gliding smoothly from P1 to P2 (zero harsh sideways jump!)
-    camPos: [-0.95, 4.28, 1.82],
-    camTarget: [-1.62, 2.24, -3.76],
-    fov: 62,
+    // Clean unobstructed POV past P8 framing P2 center-left footprint & 15% overlap band
+    camPos: [-1.68, 3.84, 0.92],
+    camTarget: [-1.72, 2.18, -3.76],
+    fov: 60,
   },
   {
     id: 's2-proj-p3',
     progress: 0.26,
     sceneId: 1,
     projFocus: 'p3',
-    // Symmetrical smooth glide across center flat seam to P3
-    camPos: [0.95, 4.28, 1.82],
-    camTarget: [1.62, 2.24, -3.76],
-    fov: 62,
+    // Symmetrical smooth glide across center flat seam to P3 (P8 cleanly out of frame!)
+    camPos: [1.68, 3.84, 0.92],
+    camTarget: [1.72, 2.18, -3.76],
+    fov: 60,
   },
   {
     id: 's2-proj-p4',
@@ -211,131 +211,131 @@ export const CAMERA_SCROLL_WAYPOINTS: CameraScrollWaypoint[] = [
     sceneId: 1,
     projFocus: 'p4',
     // Over-the-shoulder POV behind P4 closing the 180° curved arc on the right wing
-    camPos: [1.25, 4.34, 2.15],
-    camTarget: [3.45, 2.32, -2.55],
-    fov: 62,
+    camPos: [1.45, 4.12, 1.55],
+    camTarget: [3.55, 2.28, -2.55],
+    fov: 60,
   },
   {
     id: 's3-p5-approach',
-    progress: 0.375,
+    progress: 0.382,
     sceneId: 2,
     projFocus: 'all',
-    // Sweeping architectural crane descent from P4 right wing around the 3-tower maquette
-    camPos: [2.75, 3.32, 4.15],
-    camTarget: [0.0, 1.48, 1.45],
-    fov: 50,
+    // Sweeping elevated crane descent showcasing the 4 converging maquette beams (P5–P8) pouring down onto the 3 towers!
+    camPos: [3.25, 3.68, 4.20],
+    camTarget: [0.0, 1.38, 1.45],
+    fov: 54,
   },
   {
     id: 's3-p5-downward-pov',
     progress: 0.435,
     sceneId: 2,
     projFocus: 'all',
-    // Director's 3/4 diagonal architectural hero shot of the 3-tower maquette, reflecting pools, sculpted trees & all 4 converging beams (P5–P8)
-    camPos: [-2.25, 2.86, 4.86],
-    camTarget: [0.0, 1.24, 1.45],
-    fov: 48,
+    // Elevated 3/4 architectural hero composition: reveals 4-face projection cones, glowing city light trails & clean dark right margin for copy
+    camPos: [-2.75, 3.38, 5.05],
+    camTarget: [0.22, 1.24, 1.45],
+    fov: 52,
   },
   {
     id: 's4-gallery-hold-start',
-    progress: 0.486,
+    progress: 0.490,
     sceneId: 3,
     projFocus: 'all',
     // Intimate Steadicam arrival squarely behind the GL Touch Control Desk framing all 4 cards + maquette + 180° wall
-    camPos: [-7.46, 1.80, 7.08],
-    camTarget: [-3.75, 0.58, 0.14],
-    fov: 59,
+    camPos: [-7.42, 1.76, 7.02],
+    camTarget: [-3.55, 0.62, 0.12],
+    fov: 58,
   },
   {
     id: 's4-gallery-seating',
-    progress: 0.516,
+    progress: 0.520,
     sceneId: 3,
     projFocus: 'all',
     // Zero-drift hold plateau behind GL Kiosk for effortless reading & clicking
-    camPos: [-7.46, 1.80, 7.08],
-    camTarget: [-3.75, 0.58, 0.14],
-    fov: 59,
+    camPos: [-7.42, 1.76, 7.02],
+    camTarget: [-3.55, 0.62, 0.12],
+    fov: 58,
   },
   {
     id: 's4-to-s5-plaza-sweep',
-    progress: 0.548,
+    progress: 0.555,
     sceneId: 4,
     projFocus: 'all',
-    // Turn directly toward the Right-Wall Control Door — glowing dual monitors are visible right inside!
-    camPos: [4.25, 1.76, 1.65],
-    camTarget: [9.80, 1.38, 0.35],
+    // Turn directly toward the open Right-Wall Control Door — door swings cleanly South so dark studio & glowing monitors invite you in!
+    camPos: [4.45, 1.72, 1.35],
+    camTarget: [10.40, 1.32, 0.15],
     fov: 50,
   },
   {
     id: 's5-tech-door-approach',
-    progress: 0.585,
+    progress: 0.592,
     sceneId: 4,
     projFocus: 'all',
-    // Step straight through the open Right-Wall Door directly into the Compact Control Room (ZERO long corridor!)
-    camPos: [7.85, 1.56, 0.45],
-    camTarget: [12.60, 1.18, -0.35],
+    // Glide straight through the unobstructed Right-Wall doorway directly into the Dark Acoustic Control Studio
+    camPos: [8.15, 1.54, 0.32],
+    camTarget: [12.85, 1.14, -0.42],
     fov: 48,
   },
   {
     id: 's5-workstation',
-    progress: 0.640,
+    progress: 0.642,
     sceneId: 4,
     projFocus: 'all',
-    camPos: [10.65, 1.42, -0.45],
+    camPos: [10.48, 1.40, -0.45],
     camTarget: [13.03, 1.08, -0.45],
     fov: 48,
   },
   {
     id: 's5-workstation-hold',
-    progress: 0.668,
+    progress: 0.672,
     sceneId: 4,
     projFocus: 'all',
-    camPos: [10.65, 1.42, -0.45],
+    camPos: [10.48, 1.40, -0.45],
     camTarget: [13.03, 1.08, -0.45],
     fov: 48,
   },
   {
     id: 's6-tech-exit',
-    progress: 0.715,
+    progress: 0.718,
     sceneId: 5,
     projFocus: 'all',
     // Step cleanly back out the Right-Wall Control Door turning South toward the Immersive 360° portal!
     camPos: [7.45, 1.68, 0.85],
-    camTarget: [6.20, 1.68, 3.85],
+    camTarget: [6.40, 1.68, 4.10],
     fov: 52,
   },
   {
     id: 's6-maquette-portal-view',
-    progress: 0.755,
+    progress: 0.758,
     sceneId: 5,
     projFocus: 'all',
     // Emerge beside the maquette turning squarely toward the Walnut Double Portal Door into Immersive 360°
-    camPos: [3.65, 1.82, 4.35],
-    camTarget: [11.20, 1.68, 5.40],
+    camPos: [4.20, 1.76, 5.10],
+    camTarget: [11.60, 1.68, 5.40],
     fov: 52,
   },
   {
     id: 's6-corridor-glide',
-    progress: 0.80,
+    progress: 0.802,
     sceneId: 5,
     projFocus: 'all',
-    // Centered Steadicam push-in down the illuminated Smoked-Oak Light-Trap Corridor
+    // Centered Steadicam push-in straight down the exact Z = 5.40 centerline of the Smoked-Oak Light-Trap Corridor
     camPos: [10.35, 1.68, 5.40],
     camTarget: [16.50, 1.70, 5.40],
     fov: 56,
   },
   {
     id: 's6-immersive-cube',
-    progress: 0.85,
+    progress: 0.848,
     sceneId: 5,
     projFocus: 'all',
-    // Center-standing 360° immersion inside the 8×8m cube facing the glowing architectural horizon & mirror water floor
+    // Center-standing 360° emotional climax inside the 8×8m cube facing the glowing midnight aurora skyline & mirror water floor
     camPos: [15.40, 1.68, 5.40],
     camTarget: [18.20, 1.66, 2.60],
     fov: 66,
   },
   {
     id: 's6-immersive-ust-rig',
-    progress: 0.895,
+    progress: 0.888,
     sceneId: 5,
     projFocus: 'all',
     // Smooth upward tilt showcasing all 5 radial UST ceiling projectors & 3D tubular box-truss rig
@@ -344,13 +344,23 @@ export const CAMERA_SCROLL_WAYPOINTS: CameraScrollWaypoint[] = [
     fov: 66,
   },
   {
+    id: 's6-return-west-door',
+    progress: 0.922,
+    sceneId: 5,
+    projFocus: 'all',
+    // Straight centerline exit out of the 8×8m cube back into the Smoked-Oak Corridor (zero wall clipping!)
+    camPos: [11.65, 1.68, 5.40],
+    camTarget: [7.20, 1.68, 5.40],
+    fov: 54,
+  },
+  {
     id: 's7-return-corridor',
-    progress: 0.945,
+    progress: 0.955,
     sceneId: 6,
     projFocus: 'all',
-    // Smooth return glide through the Smoked-Oak Corridor back into the main exhibition hall
-    camPos: [10.25, 1.72, 5.40],
-    camTarget: [2.20, 1.92, 1.45],
+    // Emerge cleanly back into Room A at Z = 5.40 before sweeping smoothly to the closing crane finale
+    camPos: [7.10, 1.78, 5.40],
+    camTarget: [0.45, 1.90, 0.40],
     fov: 52,
   },
   {
@@ -390,7 +400,7 @@ export const PROJECTOR_EDITORIAL_CALLOUTS: Record<ProjectorFocusTarget, Projecto
   all: {
     side: 'left',
     eyebrow: '02 / 07 — HỆ 13 MÁY CHIẾU LASER ĐỒNG BỘ',
-    title: 'Hệ 13 Máy Chiếu Laser\n4 Vách · 4 Sa Bàn · 5 Immersive',
+    title: 'Hệ 13 Máy Chiếu Laser\nToàn Cảnh & Sa Bàn 3D',
     summary:
       'Toàn tổ hợp vận hành 13 máy chiếu Laser đồng bộ: 4 máy chiếu vách 180° (P1–P4) ghép biên 15%, 4 máy chiếu sa bàn 3D (P5–P8) phủ đủ 4 mặt đứng và 5 máy chiếu UST trong Phòng Immersive 360°.',
     metrics: [
@@ -510,7 +520,7 @@ export const SCENE_CHAPTERS: SceneChapterSpec[] = [
     category: 'HỆ 13 MÁY CHIẾU LASER • 4 VÁCH 180° · 4 SA BÀN 3D · 5 IMMERSIVE 360°',
     title: 'Hệ 13 Máy Chiếu Laser (4 Vách 180° · 4 Sa Bàn 3D · 5 Immersive 360°)',
     editorialSide: 'left',
-    editorialTitle: 'Hệ 13 Máy Chiếu Laser\n4 Vách · 4 Sa Bàn · 5 Immersive',
+    editorialTitle: 'Hệ 13 Máy Chiếu Laser\nToàn Cảnh & Sa Bàn 3D',
     editorialSummary:
       'Toàn tổ hợp vận hành 13 máy chiếu Laser đồng bộ: 4 máy chiếu vách 180° (P1–P4) ghép biên 15%, 4 máy chiếu sa bàn 3D (P5–P8) phủ đủ 4 mặt đứng và 5 máy chiếu UST trong Phòng Immersive 360°.',
     editorialMetrics: [
@@ -608,8 +618,8 @@ export const SCENE_CHAPTERS: SceneChapterSpec[] = [
     description:
       'Phòng Điều Khiển Trung Tâm bố trí gọn ngay sau cửa kỹ thuật bên tường phải để kỹ thuật viên bước vào thao tác trực tiếp trên Resolume Arena, MadMapper, bàn trộn DSP 5.1 và tủ AV Rack.',
     metaLine: ['Bước qua cửa phải vào thẳng phòng', 'Resolume Arena + MadMapper', 'Điều phối đủ 13 máy chiếu & DSP 5.1'],
-    jumpProgress: 0.640,
-    camPos: [10.65, 1.42, -0.45],
+    jumpProgress: 0.642,
+    camPos: [10.48, 1.40, -0.45],
     camTarget: [13.03, 1.08, -0.45],
     fov: 48,
     defaultWallMode: 'panorama',
@@ -1217,7 +1227,7 @@ export const useExhibitionStore = create<ExhibitionStore>((set) => ({
   currentWalkZone: 'A',
   activeScene: 0,
   immersiveSubView: 'scroll',
-  immersiveTheme: 'panorama360',
+  immersiveTheme: 'horizon360',
   immersivePanoIndex: 0,
   immersiveProjectors: [true, true, true, true, true],
   immersiveBeams: true,
@@ -1371,6 +1381,8 @@ export const useExhibitionStore = create<ExhibitionStore>((set) => ({
         activeAmenityId: ch.defaultWallMode === 'amenities' ? 'plaza' : null,
         selectedHotspotId: null,
         lastSensorEvent: null,
+        // Trigger a cinematic architectural light sweep across the 3 towers the moment Scene 03 (Sa bàn) arrives!
+        maquettePulseId: sceneIdx === 2 ? state.maquettePulseId + 1 : state.maquettePulseId,
       }
     }),
 
