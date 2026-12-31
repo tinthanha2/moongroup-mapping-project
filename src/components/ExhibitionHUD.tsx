@@ -827,8 +827,8 @@ export function ExhibitionHUD({ onJumpToScene, onJumpToProgress }: ExhibitionHUD
                       ariaLabel="Chọn kịch bản nội dung phòng Immersive"
                       value={immersiveTheme}
                       options={[
-                        { id: 'horizon360', label: 'Chân trời 360°' },
                         { id: 'panorama360', label: 'Nhà mẫu 360°' },
+                        { id: 'horizon360', label: 'Chân trời 360°' },
                         { id: 'botanical', label: 'Vườn Sáng' },
                         { id: 'calibration', label: 'Calib' },
                       ]}

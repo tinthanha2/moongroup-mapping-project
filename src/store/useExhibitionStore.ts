@@ -1181,7 +1181,7 @@ export const useExhibitionStore = create<ExhibitionStore>((set) => ({
   currentWalkZone: 'A',
   activeScene: 0,
   immersiveSubView: 'scroll',
-  immersiveTheme: 'horizon360',
+  immersiveTheme: 'panorama360',
   immersiveProjectors: [true, true, true, true, true],
   immersiveBeams: true,
   immersiveSensors: false,

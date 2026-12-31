@@ -404,7 +404,7 @@ export function ImmersiveRoomScene({
             uniforms: {
               uTime: { value: 0 },
               uPower: { value: 1.0 },
-              uTheme: { value: 0 },
+              uTheme: { value: 3 },
               uPanoTex: { value: fallbackPanoTex },
               uPanoReady: { value: 0.0 },
               // Align living room + dining table + kitchen directly toward initial NE look direction [18.2, 1.72, 2.6]
@@ -426,7 +426,7 @@ export function ImmersiveRoomScene({
         uniforms: {
           uTime: { value: 0 },
           uPower: { value: 1.0 },
-          uTheme: { value: 0 },
+          uTheme: { value: 3 },
           uPanoTex: { value: fallbackPanoTex },
           uPanoReady: { value: 0.0 },
           uYawOffset: { value: -0.84 },
