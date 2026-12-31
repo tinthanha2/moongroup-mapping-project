@@ -40,22 +40,18 @@ export function SceneTechnicalDiagram({ sceneId }: SceneDiagramProps) {
         <rect width="420" height="236" rx="10" fill="#08090c" />
         <rect width="420" height="236" rx="10" fill="url(#grid01)" />
 
-        {/* Seamless 180° Wall + Enclosed Tech Room Behind Screen */}
+        {/* Seamless Wall-to-Wall 180° Screen + Enclosed Central Control Room Behind Screen */}
         <rect x="14" y="10" width="392" height="36" rx="4" fill="rgba(125,211,252,0.08)" stroke="#7dd3fc" strokeWidth="1.1" strokeDasharray="4 3" />
-        <text x="176" y="31" textAnchor="middle" fill="#bae6fd" fontSize="9.0" fontWeight="700" fontFamily="JetBrains Mono">
+        <text x="210" y="31" textAnchor="middle" fill="#bae6fd" fontSize="9.0" fontWeight="700" fontFamily="JetBrains Mono">
           PHÒNG ĐIỀU KHIỂN TRUNG TÂM (RESOLUME + MADMAPPER + DSP)
-        </text>
-        <rect x="338" y="38" width="46" height="10" rx="2" fill="#d4b07a" />
-        <text x="361" y="33" textAnchor="middle" fill="#d4b07a" fontSize="7.6" fontWeight="700" fontFamily="JetBrains Mono">
-          CỬA ĐK
         </text>
 
         {/* Room main hall boundary */}
         <rect x="14" y="46" width="392" height="178" rx="5" fill="none" stroke="rgba(226,232,240,0.22)" strokeWidth="1.2" />
 
-        {/* Wider Seamless 180° Wall */}
+        {/* Wall-to-Wall Seamless 180° Screen (flush to Left & Right walls!) */}
         <path
-          d="M 42 94 L 78 64 Q 98 54 122 54 L 298 54 Q 322 54 342 64 L 378 94"
+          d="M 16 96 L 78 62 Q 98 53 122 53 L 298 53 Q 322 53 342 62 L 404 96"
           fill="none"
           stroke="#7dd3fc"
           strokeWidth="4.2"
@@ -72,8 +68,10 @@ export function SceneTechnicalDiagram({ sceneId }: SceneDiagramProps) {
           S2 • 90° Phải
         </text>
 
-        {/* 2 Rear Corner Mini Surround Speakers above Seating */}
+        {/* 4 High Wall/Corner-Mounted Speakers (FL, FR, RL, RR — zero floor speakers!) */}
         {[
+          [28, 92, 'FL'],
+          [392, 92, 'FR'],
           [28, 206, 'RL'],
           [392, 206, 'RR'],
         ].map(([x, y, lbl]) => (
@@ -94,12 +92,24 @@ export function SceneTechnicalDiagram({ sceneId }: SceneDiagramProps) {
           </g>
         ))}
 
-        {/* Portal Double Door to Room B Immersive on Right Side Wall */}
-        <rect x="401" y="128" width="8" height="36" rx="2" fill="#d4b07a" />
-        <text x="394" y="143" textAnchor="end" fill="#d4b07a" fontSize="8" fontWeight="700" fontFamily="JetBrains Mono">
+        {/* Closed Architectural Main Entrance Door on Left Wall */}
+        <rect x="11" y="106" width="7" height="22" rx="2" fill="#94a3b8" />
+        <text x="23" y="120" textAnchor="start" fill="#cbd5e1" fontSize="7.4" fontWeight="700" fontFamily="JetBrains Mono">
+          CỬA CHÍNH
+        </text>
+
+        {/* Relocated Control Room Door on Front-Right Wall -> East Acoustic Service Passage */}
+        <rect x="401" y="102" width="8" height="20" rx="2" fill="#7dd3fc" />
+        <text x="394" y="115" textAnchor="end" fill="#7dd3fc" fontSize="7.6" fontWeight="700" fontFamily="JetBrains Mono">
+          CỬA ĐK →
+        </text>
+
+        {/* Portal Double Door to Immersive 360° on Right Side Wall */}
+        <rect x="401" y="132" width="8" height="32" rx="2" fill="#d4b07a" />
+        <text x="394" y="146" textAnchor="end" fill="#d4b07a" fontSize="8" fontWeight="700" fontFamily="JetBrains Mono">
           CỬA ĐÔI
         </text>
-        <text x="394" y="155" textAnchor="end" fill="#cbd5e1" fontSize="7.5" fontFamily="JetBrains Mono">
+        <text x="394" y="157" textAnchor="end" fill="#cbd5e1" fontSize="7.5" fontFamily="JetBrains Mono">
           → 360°
         </text>
 

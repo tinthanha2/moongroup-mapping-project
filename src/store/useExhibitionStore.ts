@@ -257,36 +257,46 @@ export const CAMERA_SCROLL_WAYPOINTS: CameraScrollWaypoint[] = [
   },
   {
     id: 's4-to-s5-plaza-sweep',
-    progress: 0.548,
+    progress: 0.545,
     sceneId: 4,
     projFocus: 'all',
-    // Wide architectural Steadicam sweep AROUND the front of the maquette (NEVER clips through the 3 towers!) leading toward the acoustic Control Room door
-    camPos: [2.15, 2.22, 4.75],
-    camTarget: [5.45, 1.72, -1.85],
+    // Sweep smoothly around front of the maquette turning toward the relocated Right-Wall Control Room Door
+    camPos: [3.65, 1.88, 2.85],
+    camTarget: [8.56, 1.44, 0.90],
     fov: 50,
   },
   {
     id: 's5-tech-door-approach',
-    progress: 0.580,
+    progress: 0.578,
     sceneId: 4,
     projFocus: 'all',
-    // Glide gracefully past right screen wing straight into the opening acoustic door
-    camPos: [7.22, 1.72, -1.75],
-    camTarget: [7.15, 1.44, -5.85],
-    fov: 46,
+    // Glide squarely through the opening Right-Wall Control Door into the East Acoustic Service Passage
+    camPos: [7.55, 1.64, 0.90],
+    camTarget: [9.62, 1.54, -0.55],
+    fov: 48,
+  },
+  {
+    id: 's5-tech-passage-glide',
+    progress: 0.610,
+    sceneId: 4,
+    projFocus: 'all',
+    // Glide smoothly north along the illuminated East Acoustic Service Passage toward the Control Room archway
+    camPos: [9.62, 1.56, -4.75],
+    camTarget: [8.95, 1.44, -7.25],
+    fov: 48,
   },
   {
     id: 's5-tech-room-entry',
-    progress: 0.615,
+    progress: 0.638,
     sceneId: 4,
     projFocus: 'all',
-    camPos: [6.75, 1.56, -6.28],
+    camPos: [8.15, 1.52, -7.15],
     camTarget: [3.35, 1.15, -7.92],
     fov: 46,
   },
   {
     id: 's5-workstation',
-    progress: 0.650,
+    progress: 0.668,
     sceneId: 4,
     projFocus: 'all',
     camPos: [3.10, 1.42, -5.82],
@@ -295,21 +305,21 @@ export const CAMERA_SCROLL_WAYPOINTS: CameraScrollWaypoint[] = [
   },
   {
     id: 's6-tech-exit',
-    progress: 0.70,
+    progress: 0.715,
     sceneId: 5,
     projFocus: 'all',
-    // Smooth architectural pull-out from Control Room back past the right screen wing
-    camPos: [7.05, 1.76, -1.75],
-    camTarget: [3.20, 1.66, 3.60],
+    // Glide cleanly back out along the East Service Passage through the Right-Wall Control Door
+    camPos: [9.52, 1.60, 0.35],
+    camTarget: [6.85, 1.68, 2.25],
     fov: 52,
   },
   {
     id: 's6-maquette-portal-view',
-    progress: 0.75,
+    progress: 0.755,
     sceneId: 5,
     projFocus: 'all',
-    // Sweeping hero turn beside the maquette aligning squarely with the Walnut Double Portal Door into Immersive 360°
-    camPos: [2.85, 1.82, 4.15],
+    // Emerge beside the maquette turning squarely toward the Walnut Double Portal Door into Immersive 360°
+    camPos: [3.45, 1.82, 4.35],
     camTarget: [11.20, 1.68, 5.40],
     fov: 52,
   },
@@ -606,9 +616,9 @@ export const SCENE_CHAPTERS: SceneChapterSpec[] = [
       { value: 'DSP 5.1', label: 'âm thanh đồng bộ' },
     ],
     description:
-      'Lối vào Phòng Điều Khiển Trung Tâm nằm sau cánh phải màn chiếu 180°, dẫn vào khu vận hành cách âm chứa máy chủ Media Server, hai màn hình Resolume Arena và MadMapper, bàn trộn âm thanh DSP 5.1 và tủ AV Rack.',
-    metaLine: ['Phòng cách âm sau màn chiếu', 'Resolume Arena + MadMapper', 'Đồng bộ Spout / NDI & DSP 5.1'],
-    jumpProgress: 0.645,
+      'Lối vào Phòng Điều Khiển Trung Tâm bố trí gọn trên tường phải dẫn theo hành lang kỹ thuật cách âm vào phía sau vách chiếu 180° liền tường, chứa máy chủ Resolume Arena, MadMapper, bàn trộn DSP 5.1 và tủ AV Rack.',
+    metaLine: ['Cửa tường phải + hành lang kỹ thuật', 'Resolume Arena + MadMapper', 'Đồng bộ Spout / NDI & DSP 5.1'],
+    jumpProgress: 0.668,
     camPos: [3.10, 1.44, -5.82],
     camTarget: [3.10, 1.06, -7.96],
     fov: 48,
@@ -851,7 +861,7 @@ export const EQUIPMENT_HOTSPOTS: EquipmentHotspot[] = [
     name: 'Phòng Điều Khiển Trung Tâm — Media Server (Resolume + MadMapper)',
     category: 'Enclosed Technical Control Room',
     shortDesc:
-      'Trạm máy chủ được đặt trong Phòng Điều Khiển Trung Tâm cách âm phía sau vách chiếu 180° (có cửa riêng sau cánh phải màn) để hạn chế tiếng ồn quạt và không để lọt ánh sáng màn hình ra sảnh.',
+      'Trạm máy chủ đặt trong Phòng Điều Khiển Trung Tâm cách âm phía sau vách chiếu 180° liền tường, tiếp cận qua cửa kỹ thuật bên tường phải để hạn chế tiếng ồn quạt và không để lọt ánh sáng màn hình ra sảnh.',
     systemRole:
       'Resolume Arena phát video đa lớp cho 4 máy chiếu vách 180°, truyền tín hiệu thời gian thực qua Spout/NDI sang MadMapper để căn chỉnh 4 máy sa bàn P5–P8 và tiếp nhận lệnh OSC từ Trạm Gallery cùng cảm biến.',
     deviceSpec: 'Resolume Arena 7 + MadMapper 5.6 • Spout/NDI',
@@ -873,15 +883,15 @@ export const EQUIPMENT_HOTSPOTS: EquipmentHotspot[] = [
     name: 'Bàn Trộn Âm Thanh DSP 5.1 & Hệ Loa Đa Hướng',
     category: 'Spatial Surround Audio',
     shortDesc:
-      'Bàn trộn DSP đặt gọn trong Phòng Điều Khiển Trung Tâm, điều phối cặp loa chính phía trước, Subwoofer trung tâm và hai loa vệ tinh treo góc trần phía sau bục ghế.',
+      'Bàn trộn DSP đặt gọn trong Phòng Điều Khiển Trung Tâm, điều phối cặp loa mảng treo cao hai góc tường trước, Subwoofer trung tâm và hai loa vệ tinh treo góc trần phía sau bục ghế.',
     systemRole:
-      'Hệ thống âm thanh tách hai lớp riêng biệt gồm lớp nền (Ambient/Narrative) và lớp hiệu ứng định hướng (Spatial SFX) phản hồi đúng vị trí khách chạm trên vách 180°.',
-    deviceSpec: '5.1 / 7.1 Surround DSP • Front PA + 2× Rear Mini',
+      'Hệ thống âm thanh treo cao toàn bộ không chiếm diện tích sàn, tách hai lớp riêng biệt gồm lớp nền (Ambient/Narrative) và lớp hiệu ứng định hướng (Spatial SFX) phản hồi đúng vị trí khách chạm trên vách 180°.',
+    deviceSpec: '5.1 / 7.1 Surround DSP • 2× Flown Front + 2× Rear Corner',
     accent: '#e0be85',
     pos3D: [3.84, 1.02, -7.64],
     connectTo: [
-      [-7.68, 1.8, -1.30],
-      [7.68, 1.8, -1.30],
+      [-8.16, 4.42, -1.15],
+      [8.16, 4.42, -1.15],
       [-8.14, 4.48, 10.36],
       [8.14, 4.48, 10.36],
     ],
@@ -950,7 +960,7 @@ export const EQUIPMENT_HOTSPOTS: EquipmentHotspot[] = [
       'Thiết bị đảm nhiệm nửa trái 90° của vách 180°, gửi tọa độ (X, Y) về TouchDesigner hoặc Unity để gộp trục và xuất tín hiệu OSC/TUIO.',
     deviceSpec: 'LiDAR 2D (90° Trái) • TUIO/OSC',
     accent: '#34d399',
-    pos3D: [-3.525, 4.08, -3.66],
+    pos3D: [-4.45, 4.08, -3.66],
     connectTo: [
       [-4.6, 2.0, -2.8],
       [-1.7, 2.0, -3.78],
@@ -969,7 +979,7 @@ export const EQUIPMENT_HOTSPOTS: EquipmentHotspot[] = [
       'Thiết bị kết hợp cùng S1 tạo thành một hệ trục 180° thống nhất để kích hoạt sóng sáng, hiệu ứng hạt và âm thanh đúng loa phía phải.',
     deviceSpec: 'LiDAR 2D (90° Phải) • TUIO/OSC',
     accent: '#34d399',
-    pos3D: [3.525, 4.08, -3.66],
+    pos3D: [4.45, 4.08, -3.66],
     connectTo: [
       [1.7, 2.0, -3.78],
       [4.6, 2.0, -2.8],

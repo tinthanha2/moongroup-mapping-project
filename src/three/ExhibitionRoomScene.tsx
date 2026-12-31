@@ -599,19 +599,15 @@ const FLOOR_CIRCLE_COLLIDERS: CircleCollider2D[] = [
   // Two front botanical indoor tree planters
   { x: -7.62, z: 3.35, r: 0.52 },
   { x: 7.62, z: 3.35, r: 0.52 },
-  // Two front PA speaker towers
-  { x: -7.68, z: -1.30, r: 0.45 },
-  { x: 7.68, z: -1.30, r: 0.45 },
 ]
 
 const FLOOR_SEGMENT_COLLIDERS: SegmentCollider2D[] = [
-  // Seamless 180° projection screen: left angled wing, flat center, right angled wing
-  { ax: -6.38, az: -1.85, bx: -3.72, bz: -3.86, thickness: 0.24 },
-  { ax: -3.72, az: -3.86, bx: 3.72, bz: -3.86, thickness: 0.24 },
-  { ax: 3.72, az: -3.86, bx: 6.38, bz: -1.85, thickness: 0.24 },
-  // Divider wall between Main Hall and Tech Room (leaves doorway open at X = 6.72..7.94)
-  { ax: -8.45, az: -5.36, bx: 6.72, bz: -5.36, thickness: 0.24 },
-  { ax: 7.94, az: -5.36, bx: 8.45, bz: -5.36, thickness: 0.24 },
+  // Wall-to-wall seamless 180° projection screen (X = -8.46..+8.46)
+  { ax: -8.46, az: -1.84, bx: -4.95, bz: -3.84, thickness: 0.24 },
+  { ax: -4.95, az: -3.84, bx: 4.95, bz: -3.84, thickness: 0.24 },
+  { ax: 4.95, az: -3.84, bx: 8.46, bz: -1.84, thickness: 0.24 },
+  // Solid soundproof partition behind the wall-to-wall screen
+  { ax: -8.45, az: -5.36, bx: 8.45, bz: -5.36, thickness: 0.24 },
 ]
 
 function getFloorSurfaceY(x: number, z: number): number {
@@ -632,12 +628,10 @@ function resolveFloorCollisions(x: number, z: number): [number, number] {
   let pz = z
 
   // Continuous multi-room architectural bounds:
-  // 1. Room A (Main Hall X:-8.02..+8.02, Z:-4.95..10.22; Shared Central Tech Room X:-0.75..8.02, Z:-8.82..-5.00)
-  // 2. Light-Trap Corridor (X: 8.02..11.80, Z: 4.65..6.15) connecting Room A -> Room B!
-  // 3. Room B Immersive 8x8m Cube (X: 11.80..18.98, Z: 1.82..8.98) — controlled centrally by Tech Room A!
-  const inCorridor = px > 8.02 && px < 11.80
+  // 1. Main Hall (X: -8.02..+8.02, Z: -4.95..10.22) — Left Entrance Door at X=-8.44 is solid/non-walkable!
+  // 2. Relocated Control Room Door on Right Wall (Z: +0.35..+1.45) -> East Acoustic Service Passage (X: 8.02..10.30, Z: -8.80..+1.48) -> Central Control Room (X: -0.75..10.30, Z: -8.82..-5.65)
+  // 3. Light-Trap Corridor (X: 8.02..11.80, Z: 4.65..6.15) -> Room B Immersive 8x8m Cube (X: 11.80..18.98, Z: 1.82..8.98)
   const inRoomB = px >= 11.80
-
   if (inRoomB) {
     const atWestPortal = pz >= 4.65 && pz <= 6.15
     px = THREE.MathUtils.clamp(px, atWestPortal ? 8.0 : 11.82, 18.98)
@@ -645,19 +639,31 @@ function resolveFloorCollisions(x: number, z: number): [number, number] {
     return [px, pz]
   }
 
-  if (inCorridor) {
+  const inImmersiveCorridor = px > 8.02 && pz >= 4.20 && pz <= 6.60
+  if (inImmersiveCorridor) {
     pz = THREE.MathUtils.clamp(pz, 4.72, 6.08)
+    return [px, pz]
+  }
+
+  const inServicePassage = px > 8.02 && pz <= 1.65
+  if (inServicePassage) {
+    const atHallDoor = pz >= 0.35 && pz <= 1.45
+    const atTechArch = pz >= -8.80 && pz <= -5.68
+    px = THREE.MathUtils.clamp(px, atHallDoor || atTechArch ? 7.80 : 8.92, 10.30)
+    pz = THREE.MathUtils.clamp(pz, -8.80, 1.48)
     return [px, pz]
   }
 
   const inTechRoom = pz < -5.36
   if (inTechRoom) {
-    px = THREE.MathUtils.clamp(px, -0.75, 8.02)
-    pz = THREE.MathUtils.clamp(pz, -8.82, -5.00)
+    const atEastArch = pz >= -8.80 && pz <= -5.68
+    px = THREE.MathUtils.clamp(px, -0.75, atEastArch ? 10.30 : 8.02)
+    pz = THREE.MathUtils.clamp(pz, -8.82, -5.68)
   } else {
     const atCorridorPortal = pz >= 4.72 && pz <= 6.08
-    px = THREE.MathUtils.clamp(px, -8.02, atCorridorPortal ? 18.98 : 8.02)
-    pz = THREE.MathUtils.clamp(pz, -8.82, 10.22)
+    const atTechDoor = pz >= 0.35 && pz <= 1.45
+    px = THREE.MathUtils.clamp(px, -8.02, atCorridorPortal ? 18.98 : atTechDoor ? 10.30 : 8.02)
+    pz = THREE.MathUtils.clamp(pz, -4.95, 10.22)
   }
 
   // Two quick relaxation passes for smooth corner sliding
@@ -725,9 +731,15 @@ function resolveFloorCollisions(x: number, z: number): [number, number] {
     }
   }
 
-  // Final perimeter clamp for Room A (only when not entering Corridor Portal)
+  // Final perimeter clamp for Room A (only when not entering Corridor Portal or Relocated Tech Room Door)
   const atPortal = pz >= 4.72 && pz <= 6.08
-  px = THREE.MathUtils.clamp(px, pz < -5.36 ? -0.75 : -8.02, atPortal ? 11.95 : 8.02)
+  const atTechDoor = pz >= 0.35 && pz <= 1.45
+  const atTechArch = pz >= -8.80 && pz <= -5.68
+  px = THREE.MathUtils.clamp(
+    px,
+    pz < -5.36 ? -0.75 : -8.02,
+    atPortal ? 11.95 : atTechDoor || atTechArch ? 10.30 : 8.02,
+  )
   pz = THREE.MathUtils.clamp(pz, -8.82, 10.22)
   return [px, pz]
 }
@@ -2001,8 +2013,8 @@ function SceneGpuWarmup() {
 }
 
 export function ExhibitionRoomScene() {
-  // v=14 Final ArchViz: multi-branched scale-model trees, boxwood planters, 3D tower relief, reflecting pools & basalt tile floor!
-  const { scene } = useGLTF(`${import.meta.env.BASE_URL}models/projection_room_4proj.glb?v=15`)
+  // v=16: Wall-to-wall 180° screen, flown high-wall PA speakers, closed main Left door & relocated Right-wall Control Room door!
+  const { scene } = useGLTF(`${import.meta.env.BASE_URL}models/projection_room_4proj.glb?v=16`)
   const currentWalkZone = useExhibitionStore((s) => s.currentWalkZone)
   const basaltTiles = useMemo(() => createBasaltTileTextures(), [])
   useEffect(() => {
@@ -2663,17 +2675,17 @@ export function ExhibitionRoomScene() {
     )
     ceilingLedMat.uniforms.uPulseAge.value = touchAge
 
-    // 1. Tech Room A Door Swing (opens automatically on proximity in both scroll & walk modes!)
+    // 1. Relocated Right-Wall Control Room Door Swing (pivot at [8.56, 0, +0.29], swings outward +1.46 rad into East Service Passage!)
     const doorPivot = techDoorPivotRef.current
     if (doorPivot) {
       let targetDoorAngle = 0.0
-      const dist = Math.hypot(state.camera.position.x - 7.35, state.camera.position.z - -5.42)
+      const dist = Math.hypot(state.camera.position.x - 8.56, state.camera.position.z - 0.90)
       if (store.freeOrbit) {
-        if (dist < 3.6) targetDoorAngle = -1.46
+        if (dist < 3.4) targetDoorAngle = 1.46
       } else {
         const p = store.scrollProgress
-        if ((p >= 0.53 && p <= 0.72) || dist < 3.8) {
-          targetDoorAngle = -1.46
+        if ((p >= 0.54 && p <= 0.74) || dist < 3.6) {
+          targetDoorAngle = 1.46
         }
       }
       doorPivot.rotation.y = THREE.MathUtils.lerp(
@@ -2940,9 +2952,11 @@ export function ExhibitionRoomScene() {
       <pointLight position={[0.0, 4.1, 8.2]} intensity={studioLight ? 22 : 11} distance={14} color="#ffe0b5" />
       <pointLight position={[6.5, 2.7, 5.4]} intensity={studioLight ? 20 : 11} distance={10} color="#ffdba8" />
       <pointLight position={[-5.8, 2.6, 6.1]} intensity={studioLight ? 16 : 9} distance={9} color="#d1fae5" />
-      {/* Dedicated crisp studio lighting INSIDE the enclosed Technical Control Room behind the 180° screen */}
+      {/* Dedicated crisp studio lighting INSIDE the enclosed Technical Control Room & East Service Passage */}
       <pointLight position={[3.1, 3.6, -7.2]} intensity={studioLight ? 26 : 18} distance={11} color="#dceeff" />
       <pointLight position={[6.8, 3.1, -6.2]} intensity={studioLight ? 16 : 11} distance={9} color="#ffe2ba" />
+      <pointLight position={[9.6, 2.7, -3.4]} intensity={studioLight ? 18 : 12} distance={11} color="#d8ecff" />
+      <pointLight position={[9.6, 2.6, 0.5]} intensity={studioLight ? 14 : 9} distance={7} color="#ffe4bd" />
       {/* Focused warm-ivory museum pin-spot illuminating the miniature architectural maquette & landscape trees */}
       <spotLight
         position={[0, 4.45, 1.45]}
@@ -3118,5 +3132,5 @@ export function ExhibitionRoomScene() {
   )
 }
 
-useGLTF.preload(`${import.meta.env.BASE_URL}models/projection_room_4proj.glb?v=15`)
+useGLTF.preload(`${import.meta.env.BASE_URL}models/projection_room_4proj.glb?v=16`)
 useGLTF.preload(`${import.meta.env.BASE_URL}models/immersive_room_5proj.glb?v=5`)
