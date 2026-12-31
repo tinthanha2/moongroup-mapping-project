@@ -432,21 +432,19 @@ export function ExhibitionHUD({ onJumpToScene, onJumpToProgress }: ExhibitionHUD
         </div>
       </header>
 
-      {/* 2. DISTILLED BORDERLESS EDITORIAL OVERLAY (Impeccable Experience Mode: No Kicker, No KPI Template, Max 2 Clean Control Rows!) */}
-      <AnimatePresence mode="wait">
-        {!freeOrbit && !guideOpen && (
-          <motion.section
-            key={editorialKey}
-            aria-label={editorialTitle.replace('\n', ' ')}
-            initial={{ opacity: 0, x: isRightSide ? 18 : -18 }}
-            animate={{ opacity: 1, x: 0, transition: { duration: 0.32, ease: [0.16, 1, 0.3, 1] } }}
-            exit={{ opacity: 0, transition: { duration: 0.14, ease: 'easeIn' } }}
-            className={`pointer-events-none fixed z-30 hidden max-w-[468px] lg:flex lg:flex-col ${
-              isRightSide
-                ? 'editorial-scrim-right right-0 bottom-20 items-end py-8 pr-8 pl-16 text-right'
-                : 'editorial-scrim-left bottom-20 left-0 items-start py-8 pr-16 pl-8 text-left'
-            }`}
-          >
+      {/* 2. DISTILLED BORDERLESS EDITORIAL OVERLAY (No AnimatePresence mode="wait" so rapid multi-scene scroll never stalls!) */}
+      {!freeOrbit && !guideOpen && (
+        <motion.section
+          key={editorialKey}
+          aria-label={editorialTitle.replace('\n', ' ')}
+          initial={{ opacity: 0, x: isRightSide ? 14 : -14 }}
+          animate={{ opacity: 1, x: 0, transition: { duration: 0.24, ease: [0.16, 1, 0.3, 1] } }}
+          className={`pointer-events-none fixed z-30 hidden max-w-[468px] lg:flex lg:flex-col ${
+            isRightSide
+              ? 'editorial-scrim-right right-0 bottom-20 items-end py-8 pr-8 pl-16 text-right'
+              : 'editorial-scrim-left bottom-20 left-0 items-start py-8 pr-16 pl-8 text-left'
+          }`}
+        >
             {/* Sculptural Display Headline — leads directly with zero eyebrow clutter */}
             <h1 className="font-display text-[28px] leading-[1.14] font-semibold tracking-[-0.025em] whitespace-pre-line text-ink-primary editorial-text-shadow xl:text-[32px]">
               {editorialTitle}
@@ -901,8 +899,7 @@ export function ExhibitionHUD({ onJumpToScene, onJumpToProgress }: ExhibitionHUD
               )}
             </div>
           </motion.section>
-        )}
-      </AnimatePresence>
+      )}
 
       {/* CLOSING FINALE CONTACT FORM (Scene 07 — Reveals once camera emerges into the closing wide view of Room A) */}
       <AnimatePresence>

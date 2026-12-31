@@ -2002,7 +2002,7 @@ function SceneGpuWarmup() {
 
 export function ExhibitionRoomScene() {
   // v=14 Final ArchViz: multi-branched scale-model trees, boxwood planters, 3D tower relief, reflecting pools & basalt tile floor!
-  const { scene } = useGLTF(`${import.meta.env.BASE_URL}models/projection_room_4proj.glb?v=14`)
+  const { scene } = useGLTF(`${import.meta.env.BASE_URL}models/projection_room_4proj.glb?v=15`)
   const currentWalkZone = useExhibitionStore((s) => s.currentWalkZone)
   const basaltTiles = useMemo(() => createBasaltTileTextures(), [])
   useEffect(() => {
@@ -3112,5 +3112,5 @@ export function ExhibitionRoomScene() {
   )
 }
 
-useGLTF.preload(`${import.meta.env.BASE_URL}models/projection_room_4proj.glb?v=14`)
+useGLTF.preload(`${import.meta.env.BASE_URL}models/projection_room_4proj.glb?v=15`)
 useGLTF.preload(`${import.meta.env.BASE_URL}models/immersive_room_5proj.glb?v=5`)

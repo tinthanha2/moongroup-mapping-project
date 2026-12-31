@@ -381,7 +381,6 @@ export function ImmersiveRoomScene({
   }, [markBootCheckpoint])
 
   const westDoorPivotRef = useRef<THREE.Object3D | null>(null)
-  const baseboardMeshesRef = useRef<THREE.Mesh[]>([])
   const beamMeshesRef = useRef<(THREE.Mesh | null)[]>([null, null, null, null, null])
   const lastRippleIdRef = useRef(0)
   const rippleStartRef = useRef(-10)
@@ -532,15 +531,9 @@ export function ImmersiveRoomScene({
     const beamNames = ['Beam_1_North', 'Beam_2_East', 'Beam_3_South', 'Beam_4_West', 'Beam_5_Floor']
 
     const bMeshes: (THREE.Mesh | null)[] = [null, null, null, null, null]
-    const trimMeshes: THREE.Mesh[] = []
     scene.traverse((obj) => {
       if (obj.name === 'Immersive_West_Door_Pivot') westDoorPivotRef.current = obj
       if (!(obj instanceof THREE.Mesh)) return
-
-      const lowerNm = obj.name.toLowerCase()
-      if (lowerNm.includes('baseboard') || lowerNm.includes('skirting') || lowerNm.includes('plinth') || lowerNm.includes('trim')) {
-        trimMeshes.push(obj)
-      }
 
       const wIdx = wallNames.indexOf(obj.name)
       if (wIdx >= 0) {
@@ -548,6 +541,23 @@ export function ImmersiveRoomScene({
         return
       }
       if (obj.name === 'Wall_4_West_DoorPanel') {
+        obj.material = wallMaterials[3]
+        return
+      }
+      // Seamlessly project wall shaders across the 6cm wall-floor molding so walls merge invisibly into the floor (zero dark seam!)
+      if (obj.name === 'Baseboard_North') {
+        obj.material = wallMaterials[0]
+        return
+      }
+      if (obj.name === 'Baseboard_East') {
+        obj.material = wallMaterials[1]
+        return
+      }
+      if (obj.name.startsWith('Baseboard_South')) {
+        obj.material = wallMaterials[2]
+        return
+      }
+      if (obj.name.startsWith('Baseboard_West')) {
         obj.material = wallMaterials[3]
         return
       }
@@ -569,7 +579,6 @@ export function ImmersiveRoomScene({
       }
     })
     beamMeshesRef.current = bMeshes
-    baseboardMeshesRef.current = trimMeshes
 
     return () => {
       wallMaterials.forEach((m) => m.dispose())
@@ -595,12 +604,6 @@ export function ImmersiveRoomScene({
           : st.immersiveTheme === 'calibration'
             ? 1
             : 2
-
-    // Hide dark wall-floor baseboard trims when projecting 360° Head-Tracked Showflat so doors never get sliced by a dark line!
-    const hideTrim = st.immersiveTheme === 'panorama360'
-    for (let i = 0; i < baseboardMeshesRef.current.length; i++) {
-      baseboardMeshesRef.current[i].visible = !hideTrim
-    }
 
     if (st.immersiveRippleId !== lastRippleIdRef.current) {
       lastRippleIdRef.current = st.immersiveRippleId
