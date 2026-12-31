@@ -514,7 +514,7 @@ export function ExhibitionHUD({ onJumpToScene, onJumpToProgress }: ExhibitionHUD
                       onClick={() => onJumpToScene(1)}
                       className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-accent-primary px-4 py-2 text-xs font-semibold text-ink-inverse transition-opacity hover:opacity-90 cursor-pointer"
                     >
-                      <span>Khám phá Hệ 4 Máy chiếu</span>
+                      <span>Khám phá Hệ 13 Máy chiếu</span>
                       <ChevronRight className="h-4 w-4" aria-hidden="true" />
                     </button>
                     <span className="inline-flex items-center gap-1.5 text-xs text-ink-secondary editorial-text-shadow">

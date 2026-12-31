@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, type MutableRefObject } from 'react'
 import { useFrame, type ThreeEvent } from '@react-three/fiber'
-import { Html, Line, useGLTF } from '@react-three/drei'
+import { Html, useGLTF } from '@react-three/drei'
 import * as THREE from 'three'
 import {
   IMMERSIVE_HOTSPOTS,
@@ -337,45 +337,6 @@ const IMM_LED_FRAG = /* glsl */ `
     gl_FragColor = vec4(col, 1.0);
   }
 `
-
-function ImmersiveSignalLines() {
-  const selectedId = useExhibitionStore((s) => s.selectedHotspotId)
-  const hoveredId = useExhibitionStore((s) => s.hoveredHotspotId)
-  const activeId = selectedId ?? hoveredId
-  const hotspot = useMemo(
-    () => IMMERSIVE_HOTSPOTS.find((h) => h.id === activeId) ?? null,
-    [activeId],
-  )
-  const curves = useMemo(() => {
-    if (!hotspot) return []
-    const start = new THREE.Vector3(...hotspot.pos3D)
-    return hotspot.connectTo.map((endArr) => {
-      const end = new THREE.Vector3(...endArr)
-      const mid = start.clone().lerp(end, 0.5)
-      mid.y += 0.35
-      return new THREE.QuadraticBezierCurve3(start, mid, end).getPoints(24)
-    })
-  }, [hotspot])
-
-  if (!hotspot || curves.length === 0) return null
-  return (
-    <group>
-      {curves.map((pts, i) => (
-        <Line
-          key={`${hotspot.id}-${i}`}
-          points={pts}
-          color={hotspot.accent}
-          lineWidth={2}
-          dashed
-          dashSize={0.12}
-          gapSize={0.08}
-          transparent
-          opacity={0.95}
-        />
-      ))}
-    </group>
-  )
-}
 
 export function ImmersiveRoomScene({
   walkerFloorRef,
@@ -827,8 +788,6 @@ export function ImmersiveRoomScene({
 
       {/* Warm guide lighting inside the 3m Smoked-Oak Corridor (X = 8.45..11.45, Z = 5.40) */}
       <pointLight position={[9.95, 2.55, 5.40]} intensity={9} distance={6} color="#ffe4bd" />
-
-      <ImmersiveSignalLines />
 
       {/* Permanently mounted <Html> hotspots for Corridor Portal & Room B (progressive per sub-view!) */}
       {IMMERSIVE_HOTSPOTS.map((hs) => {

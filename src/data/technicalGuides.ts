@@ -47,7 +47,7 @@ export const SCENE_TECHNICAL_GUIDES: SceneTechnicalGuide[] = [
     sceneId: 0,
     diagramTitle: 'Tổng Thể Giải Pháp Liên Thông: Phòng Panorama 180° & Sa Bàn 3D Mapping → Phòng Immersive 360°',
     diagramCaption:
-      'Phòng Panorama 180° (17.0m × 16.0m × 5.25m) bố trí vách chiếu cong dài 14.1m liền mạch, Phòng Điều Khiển Trung Tâm cách âm phía sau màn, sa bàn 3D Mapping trắng nhám 3.76m × 2.21m chiếu đủ 4 mặt đứng (P5–P8), bục ghế xem phim 3 bậc (42 ghế), Trạm Gallery sát tường trái và cửa đôi nối qua hành lang chắn sáng 3.0m sang Phòng Immersive 360°.',
+      'Phòng Panorama 180° (17.0m × 16.0m × 5.25m) bố trí vách chiếu cong dài 14.1m liền mạch (4 máy P1–P4), sa bàn 3D Mapping trắng nhám 3.76m × 2.21m chiếu đủ 4 mặt đứng (4 máy P5–P8), bục ghế xem phim 3 bậc (42 ghế), Trạm Gallery sát tường trái, Phòng Điều Khiển Trung Tâm liền kề ngay sau cửa tường phải và Phòng Immersive 360° (5 máy UST).',
     functions: [
       {
         role: 'Vách Chiếu Toàn Cảnh 180° Liền Mạch (P1–P4)',
@@ -82,9 +82,9 @@ export const SCENE_TECHNICAL_GUIDES: SceneTechnicalGuide[] = [
       },
       {
         step: '03',
-        title: 'Bố trí trục nhìn đối xứng và Phòng Điều Khiển Trung Tâm sau màn',
+        title: 'Bố trí trục nhìn đối xứng và Phòng Điều Khiển Trung Tâm ngay cửa tường phải',
         detail:
-          'Sa bàn 3D Mapping 3.76m × 2.21m (cao độ mặt bàn 0.56m) đặt thẳng trục giữa phòng để khán giả trên bục ghế 3 bậc quan sát rõ cả sa bàn lẫn màn chiếu. Toàn bộ máy chủ Media Server và tủ AV Rack được đưa vào Phòng Điều Khiển Trung Tâm cách âm phía sau màn chiếu.',
+          'Sa bàn 3D Mapping 3.76m × 2.21m (cao độ mặt bàn 0.56m) đặt thẳng trục giữa phòng để khán giả trên bục ghế 3 bậc quan sát rõ cả sa bàn lẫn màn chiếu. Phòng Điều Khiển Trung Tâm cách âm nằm liền kề ngay sau cửa kỹ thuật bên tường phải để kỹ thuật viên bước thẳng vào vận hành mà không qua hành lang dài.',
         param: 'Sảnh 17.0m × 16.0m × 5.25m',
       },
       {
@@ -120,9 +120,9 @@ export const SCENE_TECHNICAL_GUIDES: SceneTechnicalGuide[] = [
   },
   {
     sceneId: 1,
-    diagramTitle: '4 Máy Chiếu Gần (Short-Throw), Chùm Tia Chữ Nhật & Overlap 10%–20%',
+    diagramTitle: 'Hệ 13 Máy Chiếu Laser: 4 Vách 180° (P1–P4) · 4 Sa Bàn 3D (P5–P8) · 5 Immersive 360°',
     diagramCaption:
-      'Mỗi máy chiếu P1–P4 treo trần ở cao độ 4.52m phát khung hình chữ nhật 16:10 chồng lấn 15% sang máy kế bên, không ghép chạm mép (edge-to-edge). Người dùng có thể bật tắt từng máy hoặc tắt Edge-Blend để kiểm chứng thực tế.',
+      'Toàn bộ tổ hợp sử dụng 13 máy chiếu Laser đồng bộ (4 máy chiếu vách 180° P1–P4, 4 máy chiếu sa bàn 3D P5–P8 và 5 máy UST Phòng Immersive 360°). Riêng cụm 4 máy chiếu vách P1–P4 treo trần ở cao độ 4.52m phủ bốn khung chữ nhật 16:10 chồng lấn 15% sang máy kế bên.',
     functions: [
       {
         role: 'Máy Chiếu Gần Laser (Short-Throw TR 0.4–0.8)',
@@ -355,7 +355,7 @@ export const SCENE_TECHNICAL_GUIDES: SceneTechnicalGuide[] = [
     sceneId: 4,
     diagramTitle: 'Phòng Điều Khiển Trung Tâm: Resolume Arena + MadMapper (Spout/NDI) & DSP 5.1',
     diagramCaption:
-      'Toàn bộ máy chủ Media Server, hai màn hình vận hành, bàn trộn âm thanh DSP và tủ AV Rack được đặt khép kín trong Phòng Điều Khiển Trung Tâm cách âm phía sau vách chiếu 180°, điều phối đồng bộ cả Phòng Panorama 180° lẫn Phòng Immersive 360°.',
+      'Phòng Điều Khiển Trung Tâm cách âm đặt liền kề ngay sau cửa kỹ thuật bên tường phải (bước vào cửa là tới bàn vận hành ngay, không qua hành lang dài), chứa máy chủ Media Server, hai màn hình Resolume/MadMapper, bàn trộn DSP 5.1 và tủ AV Rack điều phối đủ 13 máy chiếu Laser.',
     functions: [
       {
         role: 'Resolume Arena — Bộ Phát Trung Tâm (Media Server 180°)',

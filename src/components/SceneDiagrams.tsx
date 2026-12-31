@@ -26,11 +26,11 @@ export function SceneTechnicalDiagram({ sceneId }: SceneDiagramProps) {
         role="img"
         aria-labelledby="diag-s1-title diag-s1-desc"
       >
-        <title id="diag-s1-title">Mặt bằng Phòng Panorama 180 độ, sa bàn 4 máy và lối nối Phòng Immersive 360 độ</title>
+        <title id="diag-s1-title">Mặt bằng Phòng Panorama 180 độ, Phòng Điều Khiển liền kề tường phải và Phòng Immersive 360 độ</title>
         <desc id="diag-s1-desc">
-          Sơ đồ mặt bằng Phòng Panorama 180 độ gồm vách chiếu liền mạch dài 14.1m, Phòng Điều Khiển Trung Tâm sau màn chiếu,
-          hai cảm biến vách S1 và S2 mỗi bộ 90 độ, sa bàn trắng nhám 3.76m nhân 2.21m chiếu bốn hướng P5 đến P8,
-          Trạm Gallery sát tường trái, bục ghế xem phim 3 bậc 42 ghế và cửa đôi dẫn sang Phòng Immersive 360 độ.
+          Sơ đồ mặt bằng gồm Phòng Panorama 180 độ (4 máy chiếu vách P1–P4 và 4 máy chiếu sa bàn P5–P8),
+          Phòng Điều Khiển Trung Tâm đặt liền kề ngay sau cửa tường phải (không hành lang dài),
+          Trạm Gallery sát tường trái, bục ghế xem phim 3 bậc 42 ghế và cửa đôi dẫn sang Phòng Immersive 360 độ 5 máy UST (tổng 13 máy chiếu Laser).
         </desc>
         <defs>
           <pattern id="grid01" width="21" height="21" patternUnits="userSpaceOnUse">
@@ -40,18 +40,39 @@ export function SceneTechnicalDiagram({ sceneId }: SceneDiagramProps) {
         <rect width="420" height="236" rx="10" fill="#08090c" />
         <rect width="420" height="236" rx="10" fill="url(#grid01)" />
 
-        {/* Seamless Wall-to-Wall 180° Screen + Enclosed Central Control Room Behind Screen */}
-        <rect x="14" y="10" width="392" height="36" rx="4" fill="rgba(125,211,252,0.08)" stroke="#7dd3fc" strokeWidth="1.1" strokeDasharray="4 3" />
-        <text x="210" y="31" textAnchor="middle" fill="#bae6fd" fontSize="9.0" fontWeight="700" fontFamily="JetBrains Mono">
-          PHÒNG ĐIỀU KHIỂN TRUNG TÂM (RESOLUME + MADMAPPER + DSP)
+        {/* Room main hall boundary (Left-Center) */}
+        <rect x="14" y="16" width="298" height="206" rx="5" fill="none" stroke="rgba(226,232,240,0.22)" strokeWidth="1.2" />
+
+        {/* Compact Instant-Entry Control Room IMMEDIATELY behind Right-Wall Door (ZERO long corridor!) */}
+        <rect x="314" y="40" width="94" height="82" rx="5" fill="rgba(125,211,252,0.10)" stroke="#7dd3fc" strokeWidth="1.3" />
+        <text x="361" y="64" textAnchor="middle" fill="#bae6fd" fontSize="8.2" fontWeight="700" fontFamily="JetBrains Mono">
+          ĐIỀU KHIỂN
+        </text>
+        <text x="361" y="77" textAnchor="middle" fill="#cbd5e1" fontSize="7.4" fontFamily="JetBrains Mono">
+          TRUNG TÂM
+        </text>
+        <text x="361" y="92" textAnchor="middle" fill="#7dd3fc" fontSize="7.2" fontFamily="Be Vietnam Pro">
+          Resolume + MM
+        </text>
+        <text x="361" y="106" textAnchor="middle" fill="#6ee7b7" fontSize="7.0" fontFamily="JetBrains Mono">
+          13× LASER
         </text>
 
-        {/* Room main hall boundary */}
-        <rect x="14" y="46" width="392" height="178" rx="5" fill="none" stroke="rgba(226,232,240,0.22)" strokeWidth="1.2" />
+        {/* Immersive 360° Room Connector Block on Lower Right */}
+        <rect x="314" y="136" width="94" height="82" rx="5" fill="rgba(224,190,133,0.10)" stroke="#d4b07a" strokeWidth="1.2" strokeDasharray="4 2" />
+        <text x="361" y="164" textAnchor="middle" fill="#d4b07a" fontSize="8.2" fontWeight="700" fontFamily="JetBrains Mono">
+          IMMERSIVE
+        </text>
+        <text x="361" y="177" textAnchor="middle" fill="#f8fafc" fontSize="7.8" fontWeight="600" fontFamily="JetBrains Mono">
+          360° (8×8m)
+        </text>
+        <text x="361" y="192" textAnchor="middle" fill="#cbd5e1" fontSize="7.2" fontFamily="Be Vietnam Pro">
+          5× UST + ToF
+        </text>
 
-        {/* Wall-to-Wall Seamless 180° Screen (flush to Left & Right walls!) */}
+        {/* Wall-to-Wall Seamless 180° Screen (flush to Left & Right hall walls!) */}
         <path
-          d="M 16 96 L 78 62 Q 98 53 122 53 L 298 53 Q 322 53 342 62 L 404 96"
+          d="M 16 74 L 62 34 Q 80 24 102 24 L 224 24 Q 246 24 264 34 L 310 74"
           fill="none"
           stroke="#7dd3fc"
           strokeWidth="4.2"
@@ -59,84 +80,81 @@ export function SceneTechnicalDiagram({ sceneId }: SceneDiagramProps) {
         />
 
         {/* 2 Dual-Zone 90° Wall Sensors */}
-        <circle cx="118" cy="57" r="4" fill="#34d399" />
-        <text x="118" y="73" textAnchor="middle" fill="#6ee7b7" fontSize="8.8" fontWeight="600" fontFamily="JetBrains Mono">
-          S1 • 90° Trái
+        <circle cx="102" cy="29" r="3.8" fill="#34d399" />
+        <text x="102" y="45" textAnchor="middle" fill="#6ee7b7" fontSize="8.0" fontWeight="600" fontFamily="JetBrains Mono">
+          S1 • 90°
         </text>
-        <circle cx="302" cy="57" r="4" fill="#34d399" />
-        <text x="302" y="73" textAnchor="middle" fill="#6ee7b7" fontSize="8.8" fontWeight="600" fontFamily="JetBrains Mono">
-          S2 • 90° Phải
+        <circle cx="224" cy="29" r="3.8" fill="#34d399" />
+        <text x="224" y="45" textAnchor="middle" fill="#6ee7b7" fontSize="8.0" fontWeight="600" fontFamily="JetBrains Mono">
+          S2 • 90°
         </text>
 
         {/* 4 High Wall/Corner-Mounted Speakers (FL, FR, RL, RR — zero floor speakers!) */}
         {[
-          [28, 92, 'FL'],
-          [392, 92, 'FR'],
+          [28, 70, 'FL'],
+          [298, 70, 'FR'],
           [28, 206, 'RL'],
-          [392, 206, 'RR'],
+          [298, 206, 'RR'],
         ].map(([x, y, lbl]) => (
           <g key={String(lbl)}>
             <rect
-              x={Number(x) - 9}
-              y={Number(y) - 8}
-              width="18"
-              height="16"
+              x={Number(x) - 8}
+              y={Number(y) - 7}
+              width="16"
+              height="14"
               rx="3"
               fill="rgba(224,190,133,0.22)"
               stroke="#d4b07a"
               strokeWidth="1.2"
             />
-            <text x={Number(x)} y={Number(y) + 3.2} textAnchor="middle" fill="#f8fafc" fontSize="8.2" fontWeight="700" fontFamily="JetBrains Mono">
+            <text x={Number(x)} y={Number(y) + 3} textAnchor="middle" fill="#f8fafc" fontSize="7.6" fontWeight="700" fontFamily="JetBrains Mono">
               {lbl}
             </text>
           </g>
         ))}
 
         {/* Closed Architectural Main Entrance Door on Left Wall */}
-        <rect x="11" y="106" width="7" height="22" rx="2" fill="#94a3b8" />
-        <text x="23" y="120" textAnchor="start" fill="#cbd5e1" fontSize="7.4" fontWeight="700" fontFamily="JetBrains Mono">
+        <rect x="11" y="96" width="6" height="22" rx="2" fill="#94a3b8" />
+        <text x="21" y="110" textAnchor="start" fill="#cbd5e1" fontSize="7.0" fontWeight="700" fontFamily="JetBrains Mono">
           CỬA CHÍNH
         </text>
 
-        {/* Relocated Control Room Door on Front-Right Wall -> East Acoustic Service Passage */}
-        <rect x="401" y="102" width="8" height="20" rx="2" fill="#7dd3fc" />
-        <text x="394" y="115" textAnchor="end" fill="#7dd3fc" fontSize="7.6" fontWeight="700" fontFamily="JetBrains Mono">
+        {/* Direct Right-Wall Control Room Door (step right in!) */}
+        <rect x="309" y="88" width="8" height="22" rx="2" fill="#7dd3fc" />
+        <text x="304" y="102" textAnchor="end" fill="#7dd3fc" fontSize="7.4" fontWeight="700" fontFamily="JetBrains Mono">
           CỬA ĐK →
         </text>
 
-        {/* Portal Double Door to Immersive 360° on Right Side Wall */}
-        <rect x="401" y="132" width="8" height="32" rx="2" fill="#d4b07a" />
-        <text x="394" y="146" textAnchor="end" fill="#d4b07a" fontSize="8" fontWeight="700" fontFamily="JetBrains Mono">
-          CỬA ĐÔI
-        </text>
-        <text x="394" y="157" textAnchor="end" fill="#cbd5e1" fontSize="7.5" fontFamily="JetBrains Mono">
-          → 360°
+        {/* Portal Double Door to Immersive 360° on Lower-Right Wall */}
+        <rect x="309" y="156" width="8" height="28" rx="2" fill="#d4b07a" />
+        <text x="304" y="173" textAnchor="end" fill="#d4b07a" fontSize="7.4" fontWeight="700" fontFamily="JetBrains Mono">
+          CỬA 360° →
         </text>
 
         {/* Matte-White Physical Maquette (3.76m × 2.21m, 4-Face P5–P8) */}
-        <rect x="150" y="92" width="120" height="44" rx="4" fill="#1e293b" stroke="#d4b07a" strokeWidth="1.6" />
-        <rect x="172" y="104" width="14" height="18" fill="#cbd5e1" />
-        <rect x="200" y="97" width="20" height="26" fill="#f8fafc" />
-        <rect x="234" y="102" width="14" height="20" fill="#cbd5e1" />
-        <text x="210" y="151" textAnchor="middle" fill="#d4b07a" fontSize="8.8" fontWeight="600" fontFamily="JetBrains Mono">
-          SA BÀN 3.76m × 2.21m (P5–P8 • H 0.56m)
+        <rect x="108" y="76" width="110" height="44" rx="4" fill="#1e293b" stroke="#d4b07a" strokeWidth="1.6" />
+        <rect x="126" y="88" width="14" height="18" fill="#cbd5e1" />
+        <rect x="153" y="81" width="20" height="26" fill="#f8fafc" />
+        <rect x="186" y="86" width="14" height="20" fill="#cbd5e1" />
+        <text x="163" y="135" textAnchor="middle" fill="#d4b07a" fontSize="8.2" fontWeight="600" fontFamily="JetBrains Mono">
+          SA BÀN 3.76×2.21m (4 MÁY P5–P8)
         </text>
 
-        {/* GL Gallery Kiosk beside Left Wall & 3-Tier Seating */}
-        <rect x="26" y="130" width="66" height="32" rx="5" fill="rgba(52,211,153,0.14)" stroke="#34d399" strokeWidth="1.3" />
-        <text x="59" y="144" textAnchor="middle" fill="#6ee7b7" fontSize="8.8" fontWeight="700" fontFamily="JetBrains Mono">
+        {/* GL Gallery Kiosk beside Left Wall */}
+        <rect x="24" y="126" width="54" height="30" rx="5" fill="rgba(52,211,153,0.14)" stroke="#34d399" strokeWidth="1.3" />
+        <text x="51" y="140" textAnchor="middle" fill="#6ee7b7" fontSize="8.0" fontWeight="700" fontFamily="JetBrains Mono">
           TRẠM GL
         </text>
-        <text x="59" y="156" textAnchor="middle" fill="#cbd5e1" fontSize="7.8" fontFamily="Be Vietnam Pro">
+        <text x="51" y="151" textAnchor="middle" fill="#cbd5e1" fontSize="7.2" fontFamily="Be Vietnam Pro">
           Sát tường
         </text>
 
         {/* Rear Ergonomic 3-Tier Cinema Seating Platform (42 seats) */}
-        <rect x="18" y="168" width="384" height="46" rx="4" fill="rgba(224,190,133,0.10)" stroke="#d4b07a" strokeWidth="1.4" />
-        <line x1="22" y1="183" x2="398" y2="183" stroke="rgba(224,190,133,0.40)" strokeWidth="1" />
-        <line x1="22" y1="198" x2="398" y2="198" stroke="rgba(224,190,133,0.40)" strokeWidth="1" />
-        <text x="210" y="195" textAnchor="middle" fill="#f8fafc" fontSize="9" fontWeight="700" fontFamily="JetBrains Mono">
-          BỤC GHẾ 3 BẬC (42 GHẾ) • 2 LOA GÓC TRẦN
+        <rect x="18" y="166" width="286" height="48" rx="4" fill="rgba(224,190,133,0.10)" stroke="#d4b07a" strokeWidth="1.4" />
+        <line x1="22" y1="182" x2="300" y2="182" stroke="rgba(224,190,133,0.40)" strokeWidth="1" />
+        <line x1="22" y1="198" x2="300" y2="198" stroke="rgba(224,190,133,0.40)" strokeWidth="1" />
+        <text x="161" y="194" textAnchor="middle" fill="#f8fafc" fontSize="8.4" fontWeight="700" fontFamily="JetBrains Mono">
+          BỤC GHẾ 3 BẬC (42 GHẾ) • 4 VÁCH + 4 SA BÀN + 5 360°
         </text>
       </svg>
     )
