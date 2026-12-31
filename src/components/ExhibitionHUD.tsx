@@ -876,7 +876,7 @@ export function ExhibitionHUD({ onJumpToScene, onJumpToProgress }: ExhibitionHUD
                   <p className="text-xs text-ink-secondary editorial-text-shadow">
                     {immersiveTheme === 'panorama360' ? (
                       <>
-                        Giữ kéo chuột để xoay <span className="font-mono-tech font-semibold text-accent-primary">360°</span> · Nhấp trực tiếp tường/sàn để đổi <span className="font-mono-tech font-semibold text-accent-primary">PIN 1 → PIN 3</span>.
+                        Giữ kéo chuột để xoay <span className="font-mono-tech font-semibold text-accent-primary">360°</span> · Nhấp trực tiếp tường/sàn để đổi <span className="font-mono-tech font-semibold text-accent-primary">Góc 1 → Góc 3</span>.
                       </>
                     ) : (
                       <>

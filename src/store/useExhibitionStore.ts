@@ -16,24 +16,24 @@ export interface ImmersivePanoSceneSpec {
 export const IMMERSIVE_PANO_SCENES: ImmersivePanoSceneSpec[] = [
   {
     index: 0,
-    code: 'PIN 1',
-    label: 'PIN 1 · Sảnh',
-    url: `${import.meta.env.BASE_URL}media/immersive_pin_1.jpg?v=1`,
+    code: 'Góc 1',
+    label: 'Góc 1 · Khách & Ăn',
+    url: `${import.meta.env.BASE_URL}media/immersive_pin_1.jpg?v=2`,
     yawOffset: -0.82,
   },
   {
     index: 1,
-    code: 'PIN 2',
-    label: 'PIN 2 · Bếp',
-    url: `${import.meta.env.BASE_URL}media/immersive_pin_2.jpg?v=1`,
-    yawOffset: -2.02,
+    code: 'Góc 2',
+    label: 'Góc 2 · Phòng tắm',
+    url: `${import.meta.env.BASE_URL}media/immersive_pin_2.jpg?v=2`,
+    yawOffset: -1.10,
   },
   {
     index: 2,
-    code: 'PIN 3',
-    label: 'PIN 3 · Khách',
-    url: `${import.meta.env.BASE_URL}media/immersive_pin_3.jpg?v=1`,
-    yawOffset: -0.80,
+    code: 'Góc 3',
+    label: 'Góc 3 · Khu bếp',
+    url: `${import.meta.env.BASE_URL}media/immersive_pin_3.jpg?v=2`,
+    yawOffset: -1.95,
   },
 ]
 export type WallContentMode =
