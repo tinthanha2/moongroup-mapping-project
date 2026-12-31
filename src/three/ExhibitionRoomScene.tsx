@@ -2824,17 +2824,23 @@ export function ExhibitionRoomScene() {
         if (nm === 'Floor_Interactive_5' && hit.uv) {
           const nx = hit.uv.x * 2.0 - 1.0
           const ny = hit.uv.y * 2.0 - 1.0
-          useExhibitionStore
-            .getState()
-            .triggerImmersiveFloorRipple(
+          const stImm = useExhibitionStore.getState()
+          if (stImm.immersiveTheme === 'panorama360') {
+            stImm.triggerImmersiveFloorRipple(nx, ny)
+            stImm.cycleImmersivePano()
+          } else {
+            stImm.triggerImmersiveFloorRipple(
               nx,
               ny,
               `ToF Sàn Immersive 360° → Tạo sóng tương tác tại (${(nx * 4).toFixed(1)}m, ${(ny * 4).toFixed(1)}m)`,
             )
+          }
           return
         }
-        if (nm.startsWith('Wall_') && hit.uv) {
-          useExhibitionStore.getState().triggerImmersiveWallTouch(hit.uv.x, hit.uv.y, 'Tường Immersive 360°')
+        if ((nm.startsWith('Wall_') || nm.startsWith('Baseboard_')) && hit.uv) {
+          const stImm = useExhibitionStore.getState()
+          stImm.triggerImmersiveWallTouch(hit.uv.x, hit.uv.y, 'Tường Immersive 360°')
+          if (stImm.immersiveTheme === 'panorama360') stImm.cycleImmersivePano()
           return
         }
         if (interactWithObject(nm, hit.uv)) return

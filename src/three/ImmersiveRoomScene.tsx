@@ -4,6 +4,7 @@ import { Html, Line, useGLTF } from '@react-three/drei'
 import * as THREE from 'three'
 import {
   IMMERSIVE_HOTSPOTS,
+  IMMERSIVE_PANO_SCENES,
   ROOM_B_OFFSET,
   useExhibitionStore,
 } from '../store/useExhibitionStore'
@@ -22,10 +23,14 @@ const IMM_VERT = /* glsl */ `
 const IMM_WALL_FRAG = /* glsl */ `
   uniform float uTime;
   uniform float uPower;
+  uniform float uIsDoorLeaf;
   uniform int uTheme;
-  uniform sampler2D uPanoTex;
+  uniform sampler2D uPanoPrev;
+  uniform sampler2D uPanoCurr;
   uniform float uPanoReady;
-  uniform float uYawOffset;
+  uniform float uPanoBlend;
+  uniform float uYawPrev;
+  uniform float uYawCurr;
   uniform vec2 uTouchUV;
   uniform float uTouchAge;
   uniform float uSensorsActive;
@@ -45,19 +50,30 @@ const IMM_WALL_FRAG = /* glsl */ `
     return fract(p.x * p.y);
   }
 
-  // Dynamic Head-Tracked CAVE 360° projection: rays originate from live viewer cameraPosition
-  // so walls & floor NEVER fold or kink at 90° corners even while walking off-center in 3D!
-  vec3 sampleEquirect360(vec3 worldPos, float yawOff) {
+  vec3 sampleEquirectTex(sampler2D tex, vec3 worldPos, float yawOff) {
     vec3 dir = normalize(worldPos - cameraPosition);
     float phi = atan(dir.x, -dir.z) + yawOff;
     float u = fract(phi / 6.28318530718 + 0.5);
     float v = clamp(asin(clamp(dir.y, -1.0, 1.0)) / 3.14159265359 + 0.5, 0.002, 0.998);
-    vec3 srgb = texture2D(uPanoTex, vec2(u, v)).rgb;
-    return pow(clamp(srgb, 0.0, 1.0), vec3(1.10)) * 0.94;
+    vec3 srgb = texture2D(tex, vec2(u, v)).rgb;
+    return pow(clamp(srgb, 0.0, 1.0), vec3(1.08)) * 0.96;
+  }
+
+  // Dynamic Head-Tracked CAVE 360° projection with smooth GPU crossfade between PIN 1 / PIN 2 / PIN 3
+  vec3 sampleEquirect360(vec3 worldPos) {
+    vec3 cCurr = sampleEquirectTex(uPanoCurr, worldPos, uYawCurr);
+    if (uPanoBlend >= 0.995) return cCurr;
+    vec3 cPrev = sampleEquirectTex(uPanoPrev, worldPos, uYawPrev);
+    return mix(cPrev, cCurr, smoothstep(0.0, 1.0, uPanoBlend));
   }
 
   void main() {
-    vec3 offWall = vec3(0.76, 0.78, 0.81) * (0.86 + 0.14 * vUv.y);
+    // When the West flush door swings OPEN out of the projection plane, fade cleanly to dark architectural graphite!
+    vec3 offWall = mix(
+      vec3(0.76, 0.78, 0.81) * (0.86 + 0.14 * vUv.y),
+      vec3(0.11, 0.115, 0.13) * (0.90 + 0.10 * vUv.y),
+      uIsDoorLeaf
+    );
     if (uPower < 0.01) {
       gl_FragColor = vec4(offWall, 1.0);
       return;
@@ -71,7 +87,7 @@ const IMM_WALL_FRAG = /* glsl */ `
 
     if (uTheme == 3) {
       vec3 fallback = mix(vec3(0.06, 0.09, 0.14), vec3(0.12, 0.14, 0.18), y);
-      col = mix(fallback, sampleEquirect360(vWorldPos, uYawOffset), uPanoReady);
+      col = mix(fallback, sampleEquirect360(vWorldPos), uPanoReady);
     } else if (uTheme == 0) {
       // REAL-WORLD IMMERSIVE SHOWROOM HORIZON (Separated Wall-Horizon + Water-Floor Architecture!)
       // Lower wall (y < 0.14) smoothly becomes misty mirror water meeting the interactive water floor -> ZERO corner distortion!
@@ -174,9 +190,12 @@ const IMM_FLOOR_FRAG = /* glsl */ `
   uniform float uTime;
   uniform float uPower;
   uniform int uTheme;
-  uniform sampler2D uPanoTex;
+  uniform sampler2D uPanoPrev;
+  uniform sampler2D uPanoCurr;
   uniform float uPanoReady;
-  uniform float uYawOffset;
+  uniform float uPanoBlend;
+  uniform float uYawPrev;
+  uniform float uYawCurr;
   uniform vec2 uRipplePos;
   uniform float uRippleAge;
   uniform vec2 uWalkerPos;
@@ -185,14 +204,20 @@ const IMM_FLOOR_FRAG = /* glsl */ `
   varying vec2 vUv;
   varying vec3 vWorldPos;
 
-  vec3 sampleEquirect360Floor(vec3 worldPos, float yawOff) {
-    // Dynamic Head-Tracked CAVE floor ray from live cameraPosition -> zero 90° wall-floor bend while walking!
+  vec3 sampleEquirectTexFloor(sampler2D tex, vec3 worldPos, float yawOff) {
     vec3 dir = normalize(worldPos - cameraPosition);
     float phi = atan(dir.x, -dir.z) + yawOff;
     float u = fract(phi / 6.28318530718 + 0.5);
     float v = clamp(asin(clamp(dir.y, -1.0, 1.0)) / 3.14159265359 + 0.5, 0.002, 0.998);
-    vec3 srgb = texture2D(uPanoTex, vec2(u, v)).rgb;
-    return pow(clamp(srgb, 0.0, 1.0), vec3(1.10)) * 0.94;
+    vec3 srgb = texture2D(tex, vec2(u, v)).rgb;
+    return pow(clamp(srgb, 0.0, 1.0), vec3(1.08)) * 0.96;
+  }
+
+  vec3 sampleEquirect360Floor(vec3 worldPos) {
+    vec3 cCurr = sampleEquirectTexFloor(uPanoCurr, worldPos, uYawCurr);
+    if (uPanoBlend >= 0.995) return cCurr;
+    vec3 cPrev = sampleEquirectTexFloor(uPanoPrev, worldPos, uYawPrev);
+    return mix(cPrev, cCurr, smoothstep(0.0, 1.0, uPanoBlend));
   }
 
   void main() {
@@ -209,7 +234,7 @@ const IMM_FLOOR_FRAG = /* glsl */ `
 
     if (uTheme == 3) {
       vec3 fallback = vec3(0.09, 0.11, 0.15);
-      col = mix(fallback, sampleEquirect360Floor(vWorldPos, uYawOffset), uPanoReady);
+      col = mix(fallback, sampleEquirect360Floor(vWorldPos), uPanoReady);
     } else if (uTheme == 0) {
       // Interactive Mirror Water & Bioluminescent Caustics Floor matching the 4 walls' misty water edge seamlessly!
       float caustic1 = sin(p.x * 9.0 + uTime * 0.75 + sin(p.y * 7.0 - uTime * 0.55));
@@ -374,6 +399,7 @@ export function ImmersiveRoomScene({
   const hoverHotspot = useExhibitionStore((s) => s.hoverHotspot)
   const triggerImmersiveFloorRipple = useExhibitionStore((s) => s.triggerImmersiveFloorRipple)
   const triggerImmersiveWallTouch = useExhibitionStore((s) => s.triggerImmersiveWallTouch)
+  const cycleImmersivePano = useExhibitionStore((s) => s.cycleImmersivePano)
   const markBootCheckpoint = useExhibitionStore((s) => s.markBootCheckpoint)
 
   useEffect(() => {
@@ -382,6 +408,9 @@ export function ImmersiveRoomScene({
 
   const westDoorPivotRef = useRef<THREE.Object3D | null>(null)
   const beamMeshesRef = useRef<(THREE.Mesh | null)[]>([null, null, null, null, null])
+  const panoTexturesRef = useRef<(THREE.Texture | null)[]>([null, null, null])
+  const activePanoIdxRef = useRef<number>(0)
+  const panoBlendRef = useRef<number>(1.0)
   const lastRippleIdRef = useRef(0)
   const rippleStartRef = useRef(-10)
   const lastWallTouchIdRef = useRef(0)
@@ -394,29 +423,30 @@ export function ImmersiveRoomScene({
     return tex
   }, [])
 
-  const wallMaterials = useMemo(
-    () =>
-      [0, 1, 2, 3].map(
-        () =>
-          new THREE.ShaderMaterial({
-            vertexShader: IMM_VERT,
-            fragmentShader: IMM_WALL_FRAG,
-            uniforms: {
-              uTime: { value: 0 },
-              uPower: { value: 1.0 },
-              uTheme: { value: 3 },
-              uPanoTex: { value: fallbackPanoTex },
-              uPanoReady: { value: 0.0 },
-              // Align living room + dining table + kitchen directly toward initial NE look direction [18.2, 1.72, 2.6]
-              uYawOffset: { value: -0.84 },
-              uTouchUV: { value: new THREE.Vector2(0.5, 0.5) },
-              uTouchAge: { value: 10.0 },
-              uSensorsActive: { value: 0.0 },
-            },
-          }),
-      ),
-    [fallbackPanoTex],
-  )
+  const createWallMat = (isDoorLeaf: boolean) =>
+    new THREE.ShaderMaterial({
+      vertexShader: IMM_VERT,
+      fragmentShader: IMM_WALL_FRAG,
+      uniforms: {
+        uTime: { value: 0 },
+        uPower: { value: 1.0 },
+        uIsDoorLeaf: { value: isDoorLeaf ? 1.0 : 0.0 },
+        uTheme: { value: 3 },
+        uPanoPrev: { value: fallbackPanoTex },
+        uPanoCurr: { value: fallbackPanoTex },
+        uPanoReady: { value: 0.0 },
+        uPanoBlend: { value: 1.0 },
+        uYawPrev: { value: IMMERSIVE_PANO_SCENES[0].yawOffset },
+        uYawCurr: { value: IMMERSIVE_PANO_SCENES[0].yawOffset },
+        uTouchUV: { value: new THREE.Vector2(0.5, 0.5) },
+        uTouchAge: { value: 10.0 },
+        uSensorsActive: { value: 0.0 },
+      },
+    })
+
+  const wallMaterials = useMemo(() => [0, 1, 2, 3].map(() => createWallMat(false)), [fallbackPanoTex])
+  // Dedicated material for Wall_4_West_DoorPanel so when the door swings open it blanks cleanly instead of dragging 360° image with it!
+  const doorWallMat = useMemo(() => createWallMat(true), [fallbackPanoTex])
 
   const floorMat = useMemo(
     () =>
@@ -427,9 +457,12 @@ export function ImmersiveRoomScene({
           uTime: { value: 0 },
           uPower: { value: 1.0 },
           uTheme: { value: 3 },
-          uPanoTex: { value: fallbackPanoTex },
+          uPanoPrev: { value: fallbackPanoTex },
+          uPanoCurr: { value: fallbackPanoTex },
           uPanoReady: { value: 0.0 },
-          uYawOffset: { value: -0.84 },
+          uPanoBlend: { value: 1.0 },
+          uYawPrev: { value: IMMERSIVE_PANO_SCENES[0].yawOffset },
+          uYawCurr: { value: IMMERSIVE_PANO_SCENES[0].yawOffset },
           uRipplePos: { value: new THREE.Vector2(0, 0) },
           uRippleAge: { value: 10.0 },
           uWalkerPos: { value: new THREE.Vector2(0, 0) },
@@ -440,51 +473,68 @@ export function ImmersiveRoomScene({
     [fallbackPanoTex],
   )
 
-  // StrictMode-safe 360° Equirectangular Panorama loader (no mipmap seam at atan wrap!)
+  const allPanoMats = useMemo(
+    () => [...wallMaterials, doorWallMat, floorMat],
+    [wallMaterials, doorWallMat, floorMat],
+  )
+
+  // StrictMode-safe loader for all 3 PIN 1..3 Equirectangular 360° panoramas (no mipmap seam at atan wrap!)
   useEffect(() => {
     let cancelled = false
-    let loadedTex: THREE.Texture | null = null
+    const loaded: (THREE.Texture | null)[] = [null, null, null]
     const loader = new THREE.TextureLoader()
-    loader.load(
-      `${import.meta.env.BASE_URL}media/immersive_panorama_360.jpg?v=1`,
-      (tex) => {
-        if (cancelled) {
-          tex.dispose()
-          return
-        }
-        tex.wrapS = THREE.RepeatWrapping
-        tex.wrapT = THREE.ClampToEdgeWrapping
-        tex.generateMipmaps = false
-        tex.minFilter = THREE.LinearFilter
-        tex.magFilter = THREE.LinearFilter
-        tex.colorSpace = THREE.NoColorSpace
-        tex.needsUpdate = true
-        loadedTex = tex
-        wallMaterials.forEach((m) => {
-          m.uniforms.uPanoTex.value = tex
-          m.uniforms.uPanoReady.value = 1.0
-        })
-        floorMat.uniforms.uPanoTex.value = tex
-        floorMat.uniforms.uPanoReady.value = 1.0
-        markBootCheckpoint('pano360Ready')
-      },
-      undefined,
-      () => {
-        // Keep clean fallback if asset fails to load and never block boot
-        markBootCheckpoint('pano360Ready')
-      },
-    )
+
+    IMMERSIVE_PANO_SCENES.forEach((sc, idx) => {
+      loader.load(
+        sc.url,
+        (tex) => {
+          if (cancelled) {
+            tex.dispose()
+            return
+          }
+          tex.wrapS = THREE.RepeatWrapping
+          tex.wrapT = THREE.ClampToEdgeWrapping
+          tex.generateMipmaps = false
+          tex.minFilter = THREE.LinearFilter
+          tex.magFilter = THREE.LinearFilter
+          tex.colorSpace = THREE.NoColorSpace
+          tex.needsUpdate = true
+          loaded[idx] = tex
+          panoTexturesRef.current[idx] = tex
+
+          const curIdx = useExhibitionStore.getState().immersivePanoIndex
+          if (idx === curIdx) {
+            allPanoMats.forEach((m) => {
+              m.uniforms.uPanoPrev.value = tex
+              m.uniforms.uPanoCurr.value = tex
+              m.uniforms.uYawPrev.value = sc.yawOffset
+              m.uniforms.uYawCurr.value = sc.yawOffset
+              m.uniforms.uPanoBlend.value = 1.0
+              m.uniforms.uPanoReady.value = 1.0
+            })
+            activePanoIdxRef.current = idx
+            panoBlendRef.current = 1.0
+          }
+          if (idx === 0) markBootCheckpoint('pano360Ready')
+        },
+        undefined,
+        () => {
+          if (idx === 0) markBootCheckpoint('pano360Ready')
+        },
+      )
+    })
+
     return () => {
       cancelled = true
-      wallMaterials.forEach((m) => {
-        m.uniforms.uPanoTex.value = fallbackPanoTex
+      panoTexturesRef.current = [null, null, null]
+      allPanoMats.forEach((m) => {
+        m.uniforms.uPanoPrev.value = fallbackPanoTex
+        m.uniforms.uPanoCurr.value = fallbackPanoTex
         m.uniforms.uPanoReady.value = 0.0
       })
-      floorMat.uniforms.uPanoTex.value = fallbackPanoTex
-      floorMat.uniforms.uPanoReady.value = 0.0
-      if (loadedTex) loadedTex.dispose()
+      loaded.forEach((t) => t?.dispose())
     }
-  }, [wallMaterials, floorMat, fallbackPanoTex])
+  }, [allPanoMats, fallbackPanoTex, markBootCheckpoint])
 
   useEffect(() => {
     return () => {
@@ -541,7 +591,7 @@ export function ImmersiveRoomScene({
         return
       }
       if (obj.name === 'Wall_4_West_DoorPanel') {
-        obj.material = wallMaterials[3]
+        obj.material = doorWallMat
         return
       }
       // Seamlessly project wall shaders across the 6cm wall-floor molding so walls merge invisibly into the floor (zero dark seam!)
@@ -582,11 +632,12 @@ export function ImmersiveRoomScene({
 
     return () => {
       wallMaterials.forEach((m) => m.dispose())
+      doorWallMat.dispose()
       floorMat.dispose()
       beamMats.forEach((m) => m.dispose())
       ledMat.dispose()
     }
-  }, [scene, wallMaterials, floorMat, beamMats, ledMat])
+  }, [scene, wallMaterials, doorWallMat, floorMat, beamMats, ledMat])
 
   useFrame((state, delta) => {
     const st = useExhibitionStore.getState()
@@ -614,6 +665,31 @@ export function ImmersiveRoomScene({
       wallTouchStartRef.current = t
     }
 
+    // Smooth 0.5s crossfade whenever visitor cycles PIN 1 -> PIN 2 -> PIN 3
+    if (st.immersivePanoIndex !== activePanoIdxRef.current) {
+      const prevIdx = activePanoIdxRef.current
+      const nextIdx = st.immersivePanoIndex
+      const prevTex = panoTexturesRef.current[prevIdx] ?? fallbackPanoTex
+      const nextTex = panoTexturesRef.current[nextIdx] ?? prevTex
+      const prevYaw = IMMERSIVE_PANO_SCENES[prevIdx]?.yawOffset ?? -0.82
+      const nextYaw = IMMERSIVE_PANO_SCENES[nextIdx]?.yawOffset ?? -0.82
+      allPanoMats.forEach((m) => {
+        m.uniforms.uPanoPrev.value = prevTex
+        m.uniforms.uPanoCurr.value = nextTex
+        m.uniforms.uYawPrev.value = prevYaw
+        m.uniforms.uYawCurr.value = nextYaw
+        m.uniforms.uPanoReady.value = nextTex !== fallbackPanoTex ? 1.0 : 0.0
+      })
+      activePanoIdxRef.current = nextIdx
+      panoBlendRef.current = 0.0
+    }
+    if (panoBlendRef.current < 1.0) {
+      panoBlendRef.current = Math.min(1.0, panoBlendRef.current + Math.min(delta, 0.05) * 2.1)
+      allPanoMats.forEach((m) => {
+        m.uniforms.uPanoBlend.value = panoBlendRef.current
+      })
+    }
+
     const touchAge = t - wallTouchStartRef.current
     const rippleAge = t - rippleStartRef.current
 
@@ -629,6 +705,21 @@ export function ImmersiveRoomScene({
       m.uniforms.uTouchAge.value = touchAge
       m.uniforms.uSensorsActive.value = st.immersiveSensors ? 1.0 : 0.0
     })
+
+    // Flush West door leaf: blanks out cleanly to matte dark graphite whenever the door swings open!
+    const doorRotAbs = westDoorPivotRef.current ? Math.abs(westDoorPivotRef.current.rotation.y) : 0
+    const doorClosedWeight = THREE.MathUtils.clamp(1.0 - doorRotAbs / 0.06, 0.0, 1.0)
+    const doorTargetPower = (st.immersiveProjectors[3] ? 1.0 : 0.0) * doorClosedWeight
+    doorWallMat.uniforms.uTime.value = t
+    doorWallMat.uniforms.uPower.value = THREE.MathUtils.lerp(
+      doorWallMat.uniforms.uPower.value,
+      doorTargetPower,
+      Math.min(1, delta * 18),
+    )
+    doorWallMat.uniforms.uTheme.value = themeInt
+    doorWallMat.uniforms.uTouchUV.value.set(st.immersiveWallTouchUV[0], st.immersiveWallTouchUV[1])
+    doorWallMat.uniforms.uTouchAge.value = touchAge
+    doorWallMat.uniforms.uSensorsActive.value = st.immersiveSensors ? 1.0 : 0.0
 
     floorMat.uniforms.uTime.value = t
     floorMat.uniforms.uPower.value = THREE.MathUtils.lerp(
@@ -691,16 +782,22 @@ export function ImmersiveRoomScene({
       if (moved >= 7) return
     }
     const name = e.object.name
+    const isPanoMode = useExhibitionStore.getState().immersiveTheme === 'panorama360'
     if (name === 'Floor_Interactive_5' && e.uv) {
       e.stopPropagation()
       const nx = e.uv.x * 2.0 - 1.0
       const ny = e.uv.y * 2.0 - 1.0
-      triggerImmersiveFloorRipple(
-        nx,
-        ny,
-        `ToF Sàn Immersive 360° → Tạo sóng tương tác tại (${(nx * 4).toFixed(1)}m, ${(ny * 4).toFixed(1)}m)`,
-      )
-    } else if (name.startsWith('Wall_') && e.uv) {
+      if (isPanoMode) {
+        triggerImmersiveFloorRipple(nx, ny)
+        cycleImmersivePano()
+      } else {
+        triggerImmersiveFloorRipple(
+          nx,
+          ny,
+          `ToF Sàn Immersive 360° → Tạo sóng tương tác tại (${(nx * 4).toFixed(1)}m, ${(ny * 4).toFixed(1)}m)`,
+        )
+      }
+    } else if ((name.startsWith('Wall_') || name.startsWith('Baseboard_')) && e.uv) {
       e.stopPropagation()
       const labels: Record<string, string> = {
         Wall_1_North: 'Tường Bắc B-P1',
@@ -710,6 +807,7 @@ export function ImmersiveRoomScene({
         Wall_4_West_DoorPanel: 'Cửa Âm Tường Tây B-P4',
       }
       triggerImmersiveWallTouch(e.uv.x, e.uv.y, labels[name] ?? 'Tường Immersive 360°')
+      if (isPanoMode) cycleImmersivePano()
     }
   }
 

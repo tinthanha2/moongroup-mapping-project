@@ -29,12 +29,14 @@ import {
   AMENITY_ZONES,
   EQUIPMENT_HOTSPOTS,
   IMMERSIVE_HOTSPOTS,
+  IMMERSIVE_PANO_SCENES,
   PROJECTOR_EDITORIAL_CALLOUTS,
   PROJECTOR_FOCUS_PROGRESS,
   SCENE_CHAPTERS,
   useExhibitionStore,
   type AmenityZoneId,
   type GuideTab,
+  type ImmersivePanoIndex,
   type ImmersiveSubView,
   type ImmersiveTheme,
   type InteractiveCamAngle,
@@ -144,6 +146,7 @@ export function ExhibitionHUD({ onJumpToScene, onJumpToProgress }: ExhibitionHUD
   const activeScene = useExhibitionStore((s) => s.activeScene)
   const immersiveSubView = useExhibitionStore((s) => s.immersiveSubView)
   const immersiveTheme = useExhibitionStore((s) => s.immersiveTheme)
+  const immersivePanoIndex = useExhibitionStore((s) => s.immersivePanoIndex)
   const immersiveProjectors = useExhibitionStore((s) => s.immersiveProjectors)
   const immersiveBeams = useExhibitionStore((s) => s.immersiveBeams)
   const immersiveSensors = useExhibitionStore((s) => s.immersiveSensors)
@@ -175,6 +178,7 @@ export function ExhibitionHUD({ onJumpToScene, onJumpToProgress }: ExhibitionHUD
 
   const setImmersiveSubView = useExhibitionStore((s) => s.setImmersiveSubView)
   const setImmersiveTheme = useExhibitionStore((s) => s.setImmersiveTheme)
+  const setImmersivePanoIndex = useExhibitionStore((s) => s.setImmersivePanoIndex)
   const toggleImmersiveProjector = useExhibitionStore((s) => s.toggleImmersiveProjector)
   const toggleImmersiveBeams = useExhibitionStore((s) => s.toggleImmersiveBeams)
   const toggleImmersiveSensors = useExhibitionStore((s) => s.toggleImmersiveSensors)
@@ -842,23 +846,43 @@ export function ExhibitionHUD({ onJumpToScene, onJumpToProgress }: ExhibitionHUD
                     >
                       <span>Tia quang</span>
                     </button>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        triggerImmersiveFloorRipple(
-                          (Math.random() - 0.5) * 1.1,
-                          (Math.random() - 0.5) * 1.1,
-                          'ToF Sàn Immersive 360° — Bung sóng bước chân tương tác (OSC/TUIO)',
-                        )
-                        triggerImmersiveWallTouch(Math.random(), 0.48, 'Tường 360°')
-                      }}
-                      className={ghostBtn(false)}
-                    >
-                      <span>Thử sóng 360°</span>
-                    </button>
+                    {immersiveTheme === 'panorama360' ? (
+                      <SegmentedTrack
+                        ariaLabel="Chọn góc nhìn căn hộ mẫu 360 độ"
+                        value={String(immersivePanoIndex)}
+                        options={IMMERSIVE_PANO_SCENES.map((p) => ({
+                          id: String(p.index),
+                          label: p.label,
+                        }))}
+                        onChange={(v) => setImmersivePanoIndex(Number(v) as ImmersivePanoIndex)}
+                      />
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          triggerImmersiveFloorRipple(
+                            (Math.random() - 0.5) * 1.1,
+                            (Math.random() - 0.5) * 1.1,
+                            'ToF Sàn Immersive 360° — Bung sóng bước chân tương tác (OSC/TUIO)',
+                          )
+                          triggerImmersiveWallTouch(Math.random(), 0.48, 'Tường 360°')
+                        }}
+                        className={ghostBtn(false)}
+                      >
+                        <span>Thử sóng 360°</span>
+                      </button>
+                    )}
                   </div>
                   <p className="text-xs text-ink-secondary editorial-text-shadow">
-                    Giữ và kéo chuột để xoay nhìn <span className="font-mono-tech font-semibold text-accent-primary">360°</span> quanh phòng · Nhấp tường hoặc sàn để tạo sóng.
+                    {immersiveTheme === 'panorama360' ? (
+                      <>
+                        Giữ kéo chuột để xoay <span className="font-mono-tech font-semibold text-accent-primary">360°</span> · Nhấp trực tiếp tường/sàn để đổi <span className="font-mono-tech font-semibold text-accent-primary">PIN 1 → PIN 3</span>.
+                      </>
+                    ) : (
+                      <>
+                        Giữ và kéo chuột để xoay nhìn <span className="font-mono-tech font-semibold text-accent-primary">360°</span> quanh phòng · Nhấp tường hoặc sàn để tạo sóng.
+                      </>
+                    )}
                   </p>
                   {lastSensorEvent && (
                     <div

@@ -3,6 +3,39 @@ import { create } from 'zustand'
 export type RoomZone = 'A' | 'B'
 export type ImmersiveSubView = 'scroll' | 'cube' | 'rig' | 'floor'
 export type ImmersiveTheme = 'horizon360' | 'panorama360' | 'botanical' | 'calibration'
+export type ImmersivePanoIndex = 0 | 1 | 2
+
+export interface ImmersivePanoSceneSpec {
+  index: ImmersivePanoIndex
+  code: string
+  label: string
+  url: string
+  yawOffset: number
+}
+
+export const IMMERSIVE_PANO_SCENES: ImmersivePanoSceneSpec[] = [
+  {
+    index: 0,
+    code: 'PIN 1',
+    label: 'PIN 1 · Sảnh',
+    url: `${import.meta.env.BASE_URL}media/immersive_pin_1.jpg?v=1`,
+    yawOffset: -0.82,
+  },
+  {
+    index: 1,
+    code: 'PIN 2',
+    label: 'PIN 2 · Bếp',
+    url: `${import.meta.env.BASE_URL}media/immersive_pin_2.jpg?v=1`,
+    yawOffset: -2.02,
+  },
+  {
+    index: 2,
+    code: 'PIN 3',
+    label: 'PIN 3 · Khách',
+    url: `${import.meta.env.BASE_URL}media/immersive_pin_3.jpg?v=1`,
+    yawOffset: -0.80,
+  },
+]
 export type WallContentMode =
   | 'arch_promo'
   | 'real_video'
@@ -1091,6 +1124,7 @@ interface ExhibitionStore {
   activeScene: number
   immersiveSubView: ImmersiveSubView
   immersiveTheme: ImmersiveTheme
+  immersivePanoIndex: ImmersivePanoIndex
   immersiveProjectors: [boolean, boolean, boolean, boolean, boolean]
   immersiveBeams: boolean
   immersiveSensors: boolean
@@ -1134,6 +1168,8 @@ interface ExhibitionStore {
   setCurrentWalkZone: (zone: RoomZone) => void
   setImmersiveSubView: (view: ImmersiveSubView) => void
   setImmersiveTheme: (theme: ImmersiveTheme) => void
+  setImmersivePanoIndex: (idx: ImmersivePanoIndex) => void
+  cycleImmersivePano: () => void
   toggleImmersiveProjector: (id: 1 | 2 | 3 | 4 | 5) => void
   toggleImmersiveBeams: () => void
   toggleImmersiveSensors: () => void
@@ -1182,6 +1218,7 @@ export const useExhibitionStore = create<ExhibitionStore>((set) => ({
   activeScene: 0,
   immersiveSubView: 'scroll',
   immersiveTheme: 'panorama360',
+  immersivePanoIndex: 0,
   immersiveProjectors: [true, true, true, true, true],
   immersiveBeams: true,
   immersiveSensors: false,
@@ -1246,6 +1283,35 @@ export const useExhibitionStore = create<ExhibitionStore>((set) => ({
     }),
 
   setImmersiveTheme: (theme) => set({ immersiveTheme: theme }),
+
+  setImmersivePanoIndex: (idx) =>
+    set(() => {
+      const spec = IMMERSIVE_PANO_SCENES[idx]
+      return {
+        immersiveTheme: 'panorama360',
+        immersivePanoIndex: idx,
+        lastSensorEvent: {
+          type: 'touch',
+          label: `Nhà mẫu 360° → Đang chiếu ${spec.label} (nhấp tường hoặc sàn để đổi góc)`,
+          timestamp: Date.now(),
+        },
+      }
+    }),
+
+  cycleImmersivePano: () =>
+    set((state) => {
+      const nextIdx = ((state.immersivePanoIndex + 1) % IMMERSIVE_PANO_SCENES.length) as ImmersivePanoIndex
+      const spec = IMMERSIVE_PANO_SCENES[nextIdx]
+      return {
+        immersiveTheme: 'panorama360',
+        immersivePanoIndex: nextIdx,
+        lastSensorEvent: {
+          type: 'touch',
+          label: `Tương tác 360° → Chuyển sang ${spec.label}`,
+          timestamp: Date.now(),
+        },
+      }
+    }),
 
   toggleImmersiveProjector: (id) =>
     set((state) => {
