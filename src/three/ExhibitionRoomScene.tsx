@@ -2876,8 +2876,8 @@ export function ExhibitionRoomScene() {
 
   return (
     <>
-      <color attach="background" args={[studioLight ? '#0c0f16' : '#06080c']} />
-      <fog attach="fog" args={[studioLight ? '#0c0f16' : '#06080c', 24, 52]} />
+      <color attach="background" args={[studioLight ? '#08090c' : '#050608']} />
+      <fog attach="fog" args={[studioLight ? '#08090c' : '#050608', 24, 52]} />
 
       <Environment resolution={256} frames={1}>
         <Lightformer

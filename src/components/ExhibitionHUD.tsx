@@ -296,25 +296,25 @@ export function ExhibitionHUD({ onJumpToScene, onJumpToProgress }: ExhibitionHUD
         Đi tới điều khiển hạng mục hiện tại
       </a>
 
-      {/* 1. FRAMELESS EXPERIENCE TOP BAR (Receding chrome, zero overflow at 1440px) */}
-      <header className="studio-topbar pointer-events-auto relative flex min-h-16 items-center justify-between gap-4 border-b border-border-subtle px-4 sm:px-6">
+      {/* 1. FRAMELESS EXPERIENCE TOP BAR (MASTER.md — h-14 Obsidian/Graphite Strip) */}
+      <header className="studio-topbar pointer-events-auto relative flex min-h-14 items-center justify-between gap-4 border-b border-border-subtle px-4 sm:px-6">
         <div className="flex shrink-0 items-center gap-3">
           <div className="flex flex-col leading-none">
             <span className="font-display text-sm font-bold tracking-[0.14em] text-ink-primary">
               MoonGroup
             </span>
-            <span className="mt-1 font-mono-tech text-[10px] font-medium tracking-[0.18em] text-accent-primary uppercase">
+            <span className="mt-1 font-mono-tech text-[10px] font-medium tracking-[0.14em] text-accent-primary uppercase">
               mapping project
             </span>
           </div>
-          <span className="hidden h-5 w-px bg-border-strong 2xl:block" aria-hidden="true" />
+          <span className="hidden h-4 w-px bg-border-subtle 2xl:block" aria-hidden="true" />
           <span className="hidden text-xs font-medium text-ink-secondary 2xl:block">
             {isInRoomB ? 'Phòng Immersive 360°' : 'Phòng Panorama 180° & Sa bàn'}
           </span>
         </div>
 
-        {/* Desktop Unified 7-Step Solution Walkthrough */}
-        <nav aria-label="Điều hướng 7 hạng mục giải pháp trình chiếu và liên hệ" className="hidden items-center gap-1.5 lg:flex">
+        {/* Desktop Unified Monochrome 7-Step Walkthrough (MASTER.md Section 4) */}
+        <nav aria-label="Điều hướng 7 hạng mục giải pháp trình chiếu và liên hệ" className="hidden items-center gap-1 lg:flex">
           {SCENE_CHAPTERS.map((sc) => {
             const active = sc.id === activeScene
             return (
@@ -323,16 +323,14 @@ export function ExhibitionHUD({ onJumpToScene, onJumpToProgress }: ExhibitionHUD
                 type="button"
                 onClick={() => onJumpToScene(sc.id)}
                 aria-current={active ? 'step' : undefined}
-                className={`inline-flex min-h-10 items-center gap-1.5 rounded-lg px-2.5 py-2 text-xs font-medium transition-colors duration-150 cursor-pointer whitespace-nowrap ${
+                className={`inline-flex min-h-9 items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium transition-colors duration-150 cursor-pointer whitespace-nowrap ${
                   active
-                    ? sc.id === 5 || sc.id === 6
-                      ? 'bg-accent-primary text-ink-inverse font-semibold'
-                      : 'bg-ink-primary text-ink-inverse font-semibold'
-                    : 'text-ink-secondary hover:bg-surface-hover hover:text-ink-primary'
+                    ? 'bg-ink-primary text-ink-inverse font-semibold'
+                    : 'bg-transparent text-ink-secondary hover:bg-surface-subtle hover:text-ink-primary'
                 }`}
               >
                 <span
-                  className={`font-mono-tech text-xs font-bold ${
+                  className={`font-mono-tech text-[11px] font-semibold ${
                     active ? 'text-ink-inverse' : 'text-accent-primary'
                   }`}
                 >
@@ -1012,7 +1010,7 @@ export function ExhibitionHUD({ onJumpToScene, onJumpToProgress }: ExhibitionHUD
             animate={{ opacity: 1, x: 0, transition: { duration: 0.24, ease: [0.16, 1, 0.3, 1] } }}
             exit={{ opacity: 0, x: 24, transition: { duration: 0.16, ease: 'easeIn' } }}
             onWheel={(e) => e.stopPropagation()}
-            className="pointer-events-auto fixed top-16 right-0 bottom-0 z-40 flex w-full max-w-[420px] flex-col overflow-hidden border-l border-border-subtle bg-surface-elevated shadow-2xl backdrop-blur-2xl"
+            className="pointer-events-auto fixed top-14 right-0 bottom-0 z-40 flex w-full max-w-[420px] flex-col overflow-hidden border-l border-border-subtle bg-surface-elevated shadow-2xl backdrop-blur-2xl"
           >
             <div className="border-b border-border-subtle px-6 pt-5 pb-4">
               <div className="flex items-start justify-between gap-3">
@@ -1352,10 +1350,10 @@ export function ExhibitionHUD({ onJumpToScene, onJumpToProgress }: ExhibitionHUD
                           onClick={() => toggleImmersiveProjector(id)}
                           aria-pressed={isOn}
                           aria-label={`Phòng Immersive 360° ${immLabels[id - 1]}: đang ${isOn ? 'bật' : 'tắt'}`}
-                          className={`inline-flex min-h-10 min-w-11 items-center justify-center gap-1.5 rounded-lg px-2.5 font-mono-tech text-xs font-semibold transition-colors duration-150 cursor-pointer ${
+                          className={`inline-flex min-h-9 min-w-11 items-center justify-center gap-1.5 rounded-lg px-2.5 font-mono-tech text-[11px] font-semibold transition-colors duration-150 cursor-pointer ${
                             isOn
                               ? 'bg-ink-primary text-ink-inverse'
-                              : 'bg-surface-subtle text-ink-muted hover:bg-surface-hover hover:text-ink-primary'
+                              : 'bg-transparent text-ink-secondary hover:bg-surface-subtle hover:text-ink-primary'
                           }`}
                         >
                           <span
@@ -1381,16 +1379,16 @@ export function ExhibitionHUD({ onJumpToScene, onJumpToProgress }: ExhibitionHUD
                             onClick={() => toggleProjector(id)}
                             aria-pressed={isOn}
                             aria-label={`Phòng Panorama 180° — Máy chiếu vách P${id}: đang ${isOn ? 'bật' : 'tắt'}`}
-                            className={`inline-flex min-h-10 min-w-10 items-center justify-center gap-1.5 rounded-lg px-2.5 font-mono-tech text-xs font-semibold transition-colors duration-150 cursor-pointer ${
+                            className={`inline-flex min-h-9 min-w-10 items-center justify-center gap-1.5 rounded-lg px-2.5 font-mono-tech text-[11px] font-semibold transition-colors duration-150 cursor-pointer ${
                               isOn
                                 ? 'bg-ink-primary text-ink-inverse'
-                                : 'bg-surface-subtle text-ink-muted hover:bg-surface-hover hover:text-ink-primary'
+                                : 'bg-transparent text-ink-secondary hover:bg-surface-subtle hover:text-ink-primary'
                             }`}
                           >
                             <span
                               aria-hidden="true"
                               className={`h-1.5 w-1.5 rounded-full ${
-                                isOn ? 'bg-accent-sensor' : 'bg-ink-muted'
+                                isOn ? 'bg-accent-optical' : 'bg-ink-muted'
                               }`}
                             />
                             <span>P{id}</span>
@@ -1410,16 +1408,16 @@ export function ExhibitionHUD({ onJumpToScene, onJumpToProgress }: ExhibitionHUD
                             onClick={() => toggleMaquetteFace(fIdx)}
                             aria-pressed={isOn}
                             aria-label={`Sa bàn 3D Mapping — Máy chiếu P${fIdx + 5} (${faceNames[fIdx]}): đang ${isOn ? 'bật' : 'tắt'}`}
-                            className={`inline-flex min-h-10 min-w-10 items-center justify-center gap-1.5 rounded-lg px-2.5 font-mono-tech text-xs font-semibold transition-colors duration-150 cursor-pointer ${
+                            className={`inline-flex min-h-9 min-w-10 items-center justify-center gap-1.5 rounded-lg px-2.5 font-mono-tech text-[11px] font-semibold transition-colors duration-150 cursor-pointer ${
                               isOn
-                                ? 'bg-accent-primary text-ink-inverse'
-                                : 'bg-surface-subtle text-ink-muted hover:bg-surface-hover hover:text-ink-primary'
+                                ? 'bg-ink-primary text-ink-inverse'
+                                : 'bg-transparent text-ink-secondary hover:bg-surface-subtle hover:text-ink-primary'
                             }`}
                           >
                             <span
                               aria-hidden="true"
                               className={`h-1.5 w-1.5 rounded-full ${
-                                isOn ? 'bg-ink-inverse' : 'bg-ink-muted'
+                                isOn ? 'bg-accent-primary' : 'bg-ink-muted'
                               }`}
                             />
                             <span>P{fIdx + 5}</span>

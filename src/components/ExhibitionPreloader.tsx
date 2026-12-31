@@ -85,7 +85,7 @@ export function ExhibitionPreloader() {
           role="status"
           aria-live="polite"
           aria-label="Đang khởi tạo không gian triển lãm 3D MoonGroup"
-          className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-[#090d16] px-6 text-ink-primary select-none"
+          className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-canvas px-6 text-ink-primary select-none"
         >
           {/* Subtle architectural horizon & center axis hairlines */}
           <div
@@ -114,7 +114,7 @@ export function ExhibitionPreloader() {
                 strokeLinecap="round"
                 opacity="0.92"
               />
-              <circle cx="26" cy="9" r="3" fill="#f8fafc" />
+              <circle cx="26" cy="9" r="3" fill="#f4f4f5" />
             </svg>
 
             <h2 className="font-display text-2xl font-semibold tracking-[-0.02em] text-ink-primary sm:text-[28px]">

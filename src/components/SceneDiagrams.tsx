@@ -37,7 +37,7 @@ export function SceneTechnicalDiagram({ sceneId }: SceneDiagramProps) {
             <path d="M 21 0 L 0 0 0 21" fill="none" stroke="rgba(148,163,184,0.08)" strokeWidth="0.8" />
           </pattern>
         </defs>
-        <rect width="420" height="236" rx="10" fill="#0b101b" />
+        <rect width="420" height="236" rx="10" fill="#08090c" />
         <rect width="420" height="236" rx="10" fill="url(#grid01)" />
 
         {/* Seamless 180° Wall + Enclosed Tech Room Behind Screen */}
@@ -45,8 +45,8 @@ export function SceneTechnicalDiagram({ sceneId }: SceneDiagramProps) {
         <text x="176" y="31" textAnchor="middle" fill="#bae6fd" fontSize="9.0" fontWeight="700" fontFamily="JetBrains Mono">
           PHÒNG ĐIỀU KHIỂN TRUNG TÂM (RESOLUME + MADMAPPER + DSP)
         </text>
-        <rect x="338" y="38" width="46" height="10" rx="2" fill="#e0be85" />
-        <text x="361" y="33" textAnchor="middle" fill="#e0be85" fontSize="7.6" fontWeight="700" fontFamily="JetBrains Mono">
+        <rect x="338" y="38" width="46" height="10" rx="2" fill="#d4b07a" />
+        <text x="361" y="33" textAnchor="middle" fill="#d4b07a" fontSize="7.6" fontWeight="700" fontFamily="JetBrains Mono">
           CỬA ĐK
         </text>
 
@@ -85,7 +85,7 @@ export function SceneTechnicalDiagram({ sceneId }: SceneDiagramProps) {
               height="16"
               rx="3"
               fill="rgba(224,190,133,0.22)"
-              stroke="#e0be85"
+              stroke="#d4b07a"
               strokeWidth="1.2"
             />
             <text x={Number(x)} y={Number(y) + 3.2} textAnchor="middle" fill="#f8fafc" fontSize="8.2" fontWeight="700" fontFamily="JetBrains Mono">
@@ -95,8 +95,8 @@ export function SceneTechnicalDiagram({ sceneId }: SceneDiagramProps) {
         ))}
 
         {/* Portal Double Door to Room B Immersive on Right Side Wall */}
-        <rect x="401" y="128" width="8" height="36" rx="2" fill="#e0be85" />
-        <text x="394" y="143" textAnchor="end" fill="#e0be85" fontSize="8" fontWeight="700" fontFamily="JetBrains Mono">
+        <rect x="401" y="128" width="8" height="36" rx="2" fill="#d4b07a" />
+        <text x="394" y="143" textAnchor="end" fill="#d4b07a" fontSize="8" fontWeight="700" fontFamily="JetBrains Mono">
           CỬA ĐÔI
         </text>
         <text x="394" y="155" textAnchor="end" fill="#cbd5e1" fontSize="7.5" fontFamily="JetBrains Mono">
@@ -104,11 +104,11 @@ export function SceneTechnicalDiagram({ sceneId }: SceneDiagramProps) {
         </text>
 
         {/* Matte-White Physical Maquette (3.76m × 2.21m, 4-Face P5–P8) */}
-        <rect x="150" y="92" width="120" height="44" rx="4" fill="#1e293b" stroke="#e0be85" strokeWidth="1.6" />
+        <rect x="150" y="92" width="120" height="44" rx="4" fill="#1e293b" stroke="#d4b07a" strokeWidth="1.6" />
         <rect x="172" y="104" width="14" height="18" fill="#cbd5e1" />
         <rect x="200" y="97" width="20" height="26" fill="#f8fafc" />
         <rect x="234" y="102" width="14" height="20" fill="#cbd5e1" />
-        <text x="210" y="151" textAnchor="middle" fill="#e0be85" fontSize="8.8" fontWeight="600" fontFamily="JetBrains Mono">
+        <text x="210" y="151" textAnchor="middle" fill="#d4b07a" fontSize="8.8" fontWeight="600" fontFamily="JetBrains Mono">
           SA BÀN 3.76m × 2.21m (P5–P8 • H 0.56m)
         </text>
 
@@ -122,7 +122,7 @@ export function SceneTechnicalDiagram({ sceneId }: SceneDiagramProps) {
         </text>
 
         {/* Rear Ergonomic 3-Tier Cinema Seating Platform (42 seats) */}
-        <rect x="18" y="168" width="384" height="46" rx="4" fill="rgba(224,190,133,0.10)" stroke="#e0be85" strokeWidth="1.4" />
+        <rect x="18" y="168" width="384" height="46" rx="4" fill="rgba(224,190,133,0.10)" stroke="#d4b07a" strokeWidth="1.4" />
         <line x1="22" y1="183" x2="398" y2="183" stroke="rgba(224,190,133,0.40)" strokeWidth="1" />
         <line x1="22" y1="198" x2="398" y2="198" stroke="rgba(224,190,133,0.40)" strokeWidth="1" />
         <text x="210" y="195" textAnchor="middle" fill="#f8fafc" fontSize="9" fontWeight="700" fontFamily="JetBrains Mono">
@@ -159,9 +159,9 @@ export function SceneTechnicalDiagram({ sceneId }: SceneDiagramProps) {
           4 máy chiếu P1 đến P4 đang ở chế độ {isStandard ? 'Chiếu xa tiêu chuẩn TR 1.2 đến 1.6 (ít méo rìa nhưng dễ dính bóng người)' : 'Chiếu gần Short-Throw TR 0.4 đến 0.8 (đặt sát vách chống bóng người)'} chiếu 4 khung hình chữ nhật chồng lấn 15 phần trăm.
           Trạng thái Edge-Blending hiện tại là {edgeBlendActive ? 'Đang bật (cộng sáng phẳng 100 phần trăm)' : 'Đang tắt (lộ dải chồng sáng 200 phần trăm)'}.
         </desc>
-        <rect width="420" height="248" rx="10" fill="#0b101b" />
+        <rect width="420" height="248" rx="10" fill="#08090c" />
 
-        <text x="210" y="20" textAnchor="middle" fill={isStandard ? '#7dd3fc' : '#e0be85'} fontSize="9.6" fontWeight="700" fontFamily="JetBrains Mono">
+        <text x="210" y="20" textAnchor="middle" fill={isStandard ? '#7dd3fc' : '#d4b07a'} fontSize="9.6" fontWeight="700" fontFamily="JetBrains Mono">
           {isStandard
             ? 'CHIẾU XA TIÊU CHUẨN (TR 1.2–1.6 • LÙI ~4.2m • DỄ BÓNG NGƯỜI)'
             : 'CHIẾU GẦN SHORT-THROW (TR 0.4–0.8 • SÁT ~2.0m • CHỐNG BÓNG)'}
@@ -337,14 +337,14 @@ export function SceneTechnicalDiagram({ sceneId }: SceneDiagramProps) {
           Bốn máy chiếu Laser treo trần ở cao độ 4.32m đặt nghiêng bốn phía gồm P5 Mặt Trước, P6 Mặt Trái,
           P7 Mặt Phải và P8 Mặt Sau chiếu đồng bộ lên sa bàn trắng nhám 3.76m nhân 2.21m để triệt tiêu bóng khuất mặt đứng.
         </desc>
-        <rect width="420" height="236" rx="10" fill="#0b101b" />
+        <rect width="420" height="236" rx="10" fill="#08090c" />
 
-        <text x="210" y="18" textAnchor="middle" fill="#e0be85" fontSize="9.2" fontWeight="700" fontFamily="JetBrains Mono">
+        <text x="210" y="18" textAnchor="middle" fill="#d4b07a" fontSize="9.2" fontWeight="700" fontFamily="JetBrains Mono">
           CỤM 4 MÁY CHIẾU SA BÀN (P5–P8) • CAO ĐỘ TRẦN 4.32m
         </text>
 
         {/* P8 Back (Top) */}
-        <rect x="176" y="26" width="68" height="20" rx="4" fill={p8On ? '#e0be85' : '#1e293b'} stroke="#e0be85" strokeWidth="1.2" />
+        <rect x="176" y="26" width="68" height="20" rx="4" fill={p8On ? '#d4b07a' : '#1e293b'} stroke="#d4b07a" strokeWidth="1.2" />
         <text x="210" y="39" textAnchor="middle" fill={p8On ? '#0b101b' : '#94a3b8'} fontSize="8.8" fontWeight="700" fontFamily="JetBrains Mono">
           P8 • SAU
         </text>
@@ -380,7 +380,7 @@ export function SceneTechnicalDiagram({ sceneId }: SceneDiagramProps) {
         />
 
         {/* P5 Front (Bottom) */}
-        <rect x="172" y="176" width="76" height="20" rx="4" fill={p5On ? '#e0be85' : '#1e293b'} stroke="#e0be85" strokeWidth="1.2" />
+        <rect x="172" y="176" width="76" height="20" rx="4" fill={p5On ? '#d4b07a' : '#1e293b'} stroke="#d4b07a" strokeWidth="1.2" />
         <text x="210" y="189" textAnchor="middle" fill={p5On ? '#0b101b' : '#94a3b8'} fontSize="8.8" fontWeight="700" fontFamily="JetBrains Mono">
           P5 • TRƯỚC
         </text>
@@ -392,9 +392,9 @@ export function SceneTechnicalDiagram({ sceneId }: SceneDiagramProps) {
         />
 
         {/* Center Matte-White Scale Model (3.76m × 2.21m) */}
-        <rect x="146" y="84" width="128" height="60" rx="5" fill="#161f30" stroke="#e0be85" strokeWidth="1.6" />
+        <rect x="146" y="84" width="128" height="60" rx="5" fill="#161f30" stroke="#d4b07a" strokeWidth="1.6" />
         <rect x="164" y="102" width="20" height="24" rx="2" fill={anyOn ? '#2563eb' : '#cbd5e1'} stroke="#7dd3fc" strokeWidth="1.1" />
-        <rect x="196" y="96" width="28" height="36" rx="2" fill={anyOn ? '#1d4ed8' : '#f8fafc'} stroke="#e0be85" strokeWidth="1.4" />
+        <rect x="196" y="96" width="28" height="36" rx="2" fill={anyOn ? '#1d4ed8' : '#f8fafc'} stroke="#d4b07a" strokeWidth="1.4" />
         <rect x="236" y="102" width="20" height="24" rx="2" fill={anyOn ? '#2563eb' : '#cbd5e1'} stroke="#7dd3fc" strokeWidth="1.1" />
         {/* 4 Calibration Anchor Dots */}
         {[
@@ -429,7 +429,7 @@ export function SceneTechnicalDiagram({ sceneId }: SceneDiagramProps) {
         <desc id="diag-s4-desc">
           Resolume Arena phát nội dung vách 180 độ và gửi luồng thời gian thực qua Spout hoặc NDI sang MadMapper để căn chỉnh 3D sa bàn, đồng bộ cùng hệ âm thanh vòm 5.1 hai lớp.
         </desc>
-        <rect width="420" height="232" rx="10" fill="#0b101b" />
+        <rect width="420" height="232" rx="10" fill="#08090c" />
 
         {/* Block 1: Resolume */}
         <rect x="14" y="18" width="124" height="92" rx="7" fill="#131b2b" stroke="#34d399" strokeWidth="1.5" />
@@ -478,12 +478,12 @@ export function SceneTechnicalDiagram({ sceneId }: SceneDiagramProps) {
         </text>
 
         {/* Output arrow */}
-        <line x1="308" y1="64" x2="332" y2="64" stroke="#e0be85" strokeWidth="2" />
-        <polygon points="332,59 340,64 332,69" fill="#e0be85" />
+        <line x1="308" y1="64" x2="332" y2="64" stroke="#d4b07a" strokeWidth="2" />
+        <polygon points="332,59 340,64 332,69" fill="#d4b07a" />
 
         {/* Block 3: 8 Laser Outputs in Room A */}
-        <rect x="342" y="18" width="64" height="92" rx="7" fill="#171e2d" stroke="#e0be85" strokeWidth="1.4" />
-        <text x="374" y="34" textAnchor="middle" fill="#e0be85" fontSize="9.2" fontWeight="700" fontFamily="JetBrains Mono">
+        <rect x="342" y="18" width="64" height="92" rx="7" fill="#171e2d" stroke="#d4b07a" strokeWidth="1.4" />
+        <text x="374" y="34" textAnchor="middle" fill="#d4b07a" fontSize="9.2" fontWeight="700" fontFamily="JetBrains Mono">
           8× LASER
         </text>
         {['P1', 'P2', 'P3', 'P4'].map((lbl, i) => (
@@ -506,7 +506,7 @@ export function SceneTechnicalDiagram({ sceneId }: SceneDiagramProps) {
             x="390"
             y={50 + i * 14}
             textAnchor="middle"
-            fill={maquetteFaceProjectors[i] ? '#e0be85' : '#64748b'}
+            fill={maquetteFaceProjectors[i] ? '#d4b07a' : '#64748b'}
             fontSize="8.4"
             fontWeight="600"
             fontFamily="JetBrains Mono"
@@ -517,7 +517,7 @@ export function SceneTechnicalDiagram({ sceneId }: SceneDiagramProps) {
 
         {/* Bottom Audio 5.1/7.1 + Dual-PC Stability */}
         <rect x="14" y="128" width="194" height="86" rx="7" fill="#141b29" stroke="rgba(224,190,133,0.48)" strokeWidth="1.2" />
-        <text x="111" y="148" textAnchor="middle" fill="#e0be85" fontSize="9.6" fontWeight="700" fontFamily="JetBrains Mono">
+        <text x="111" y="148" textAnchor="middle" fill="#d4b07a" fontSize="9.6" fontWeight="700" fontFamily="JetBrains Mono">
           ÂM THANH VÒM 5.1 / 7.1
         </text>
         <text x="26" y="168" fill="#f8fafc" fontSize="9.2" fontFamily="Be Vietnam Pro">
@@ -562,11 +562,11 @@ export function SceneTechnicalDiagram({ sceneId }: SceneDiagramProps) {
           Phòng Immersive 360 độ khối lập phương 8.0m nhân 8.0m nối từ hành lang chắn sáng 3.0m của Phòng Panorama 180 độ qua cửa âm tường Tây,
           sử dụng bốn máy chiếu tường siêu gần B-P1 đến B-P4, một máy chiếu sàn chính tâm B-P5, hai Camera ToF sàn, bốn LiDAR tường và liên kết cáp quang về Phòng Điều Khiển Trung Tâm đặt sau vách chiếu 180 độ.
         </desc>
-        <rect width="420" height="236" rx="10" fill="#0b101b" />
+        <rect width="420" height="236" rx="10" fill="#08090c" />
 
         {/* Corridor from Panorama 180° on West */}
-        <rect x="12" y="88" width="84" height="44" rx="4" fill="rgba(224,190,133,0.10)" stroke="#e0be85" strokeWidth="1.2" strokeDasharray="4 2" />
-        <text x="54" y="107" textAnchor="middle" fill="#e0be85" fontSize="8.2" fontWeight="700" fontFamily="JetBrains Mono">
+        <rect x="12" y="88" width="84" height="44" rx="4" fill="rgba(224,190,133,0.10)" stroke="#d4b07a" strokeWidth="1.2" strokeDasharray="4 2" />
+        <text x="54" y="107" textAnchor="middle" fill="#d4b07a" fontSize="8.2" fontWeight="700" fontFamily="JetBrains Mono">
           HÀNH LANG 3m
         </text>
         <text x="54" y="120" textAnchor="middle" fill="#cbd5e1" fontSize="7.4" fontFamily="JetBrains Mono">
@@ -583,11 +583,11 @@ export function SceneTechnicalDiagram({ sceneId }: SceneDiagramProps) {
         <line x1="98" y1="26" x2="98" y2="194" stroke={b4 ? '#7dd3fc' : '#334155'} strokeWidth="4" />
 
         {/* Single Flush West Portal Door from Room A */}
-        <line x1="98" y1="96" x2="98" y2="124" stroke="#e0be85" strokeWidth="4.5" />
+        <line x1="98" y1="96" x2="98" y2="124" stroke="#d4b07a" strokeWidth="4.5" />
 
         {/* Center Truss & 5 UST Projectors */}
         <rect x="150" y="78" width="64" height="64" rx="4" fill="none" stroke="rgba(226,232,240,0.28)" strokeWidth="1" strokeDasharray="3 2" />
-        <circle cx="182" cy="110" r="14" fill={b5 ? '#e0be85' : '#1e293b'} stroke="#e0be85" strokeWidth="1.3" />
+        <circle cx="182" cy="110" r="14" fill={b5 ? '#d4b07a' : '#1e293b'} stroke="#d4b07a" strokeWidth="1.3" />
         <text x="182" y="113" textAnchor="middle" fill={b5 ? '#0b101b' : '#94a3b8'} fontSize="8" fontWeight="700" fontFamily="JetBrains Mono">
           B-P5
         </text>
@@ -628,13 +628,13 @@ export function SceneTechnicalDiagram({ sceneId }: SceneDiagramProps) {
 
         {/* Right Info Legend */}
         <rect x="282" y="24" width="126" height="172" rx="6" fill="#131b2b" stroke="rgba(226,232,240,0.16)" strokeWidth="1.1" />
-        <text x="345" y="44" textAnchor="middle" fill="#e0be85" fontSize="8.8" fontWeight="700" fontFamily="JetBrains Mono">
+        <text x="345" y="44" textAnchor="middle" fill="#d4b07a" fontSize="8.8" fontWeight="700" fontFamily="JetBrains Mono">
           KHỐI 8.0m × 8.0m
         </text>
         <text x="292" y="66" fill="#7dd3fc" fontSize="8.4" fontWeight="600" fontFamily="Be Vietnam Pro">
           • 4× UST Tường (TR 0.34)
         </text>
-        <text x="292" y="84" fill="#e0be85" fontSize="8.4" fontWeight="600" fontFamily="Be Vietnam Pro">
+        <text x="292" y="84" fill="#d4b07a" fontSize="8.4" fontWeight="600" fontFamily="Be Vietnam Pro">
           • 1× UST Sàn (8.500 lm)
         </text>
         <text x="292" y="102" fill="#6ee7b7" fontSize="8.4" fontWeight="600" fontFamily="Be Vietnam Pro">
@@ -680,7 +680,7 @@ export function SceneTechnicalDiagram({ sceneId }: SceneDiagramProps) {
       <desc id="diag-s5-desc">
         Hai cảm biến vách S1 và S2 mỗi bộ 90 độ cùng Trạm Gallery GL đặt sát tường trái gửi dữ liệu về Phòng Điều Khiển Trung Tâm sau màn chiếu qua OSC và TUIO, điều khiển đồng bộ vách 180 độ, sa bàn 3.76m và hệ loa vòm 5.1.
       </desc>
-      <rect width="420" height="226" rx="10" fill="#0b101b" />
+      <rect width="420" height="226" rx="10" fill="#08090c" />
 
       {sensorNodes.map((s) => {
         const lit =
@@ -735,7 +735,7 @@ export function SceneTechnicalDiagram({ sceneId }: SceneDiagramProps) {
 
       {/* Output Reaction Lines */}
       <line x1="284" y1="84" x2="310" y2="48" stroke="#7dd3fc" strokeWidth="1.8" />
-      <line x1="284" y1="108" x2="310" y2="108" stroke="#e0be85" strokeWidth="1.8" />
+      <line x1="284" y1="108" x2="310" y2="108" stroke="#d4b07a" strokeWidth="1.8" />
       <line x1="284" y1="132" x2="310" y2="168" stroke="#34d399" strokeWidth="1.8" />
 
       <rect x="310" y="22" width="96" height="50" rx="6" fill="#131b2b" stroke="#7dd3fc" strokeWidth="1.3" />
@@ -746,8 +746,8 @@ export function SceneTechnicalDiagram({ sceneId }: SceneDiagramProps) {
         Gợn sóng sáng
       </text>
 
-      <rect x="310" y="83" width="96" height="50" rx="6" fill="#171e2d" stroke="#e0be85" strokeWidth="1.3" />
-      <text x="358" y="104" textAnchor="middle" fill="#e0be85" fontSize="9.4" fontWeight="700" fontFamily="JetBrains Mono">
+      <rect x="310" y="83" width="96" height="50" rx="6" fill="#171e2d" stroke="#d4b07a" strokeWidth="1.3" />
+      <text x="358" y="104" textAnchor="middle" fill="#d4b07a" fontSize="9.4" fontWeight="700" fontFamily="JetBrains Mono">
         SA BÀN TRẮNG
       </text>
       <text x="358" y="120" textAnchor="middle" fill="#f8fafc" fontSize="8.8" fontFamily="Be Vietnam Pro">
